@@ -93,10 +93,19 @@ router.route(`${prefix}/:vintageId`)
         },
       },
       {
+        $lookup: {
+          from: "forms",
+          localField: "forms",
+          foreignField: "_id",
+          as: "forms",
+        },
+      },
+      {
         $project: {
           _id: 1,
           campaign: { $first: "$campaigns" },
           closesAt: 1,
+          forms: 1,
           modifiedAt: 1,
           modifiedBy: 1,
           name: 1,
@@ -110,6 +119,7 @@ router.route(`${prefix}/:vintageId`)
           _id: 1,
           campaignName: "$campaign.name",
           closesAt: 1,
+          forms: 1,
           modifiedAt: 1,
           modifiedBy: 1,
           name: 1,
@@ -126,7 +136,7 @@ router.route(`${prefix}/:vintageId`)
     const _id = new ObjectId(req.params.vintageId)
     const { _id: _, ...vintage }: Vintage = req.body
     const errors: { name?: string, status?: string } = {}
-    if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The campaign name should have 2 to 255 characters"
+    if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters";
     if (Object.keys(errors).length > 0) return res.status(304).json({ message: Object.values(errors).join("\n") })
     const vintageId = new ObjectId(_id)
     const response = await auditedCollection.updateOne({ _id: vintageId }, { $set: { ...vintage } })
@@ -149,6 +159,21 @@ changeStream.on('change', next => {
   if (next.operationType !== 'delete') return;
   spacesAuditedCollection.deleteMany({ vintageId: next.documentKey._id });
 })
+
+router.route(`${prefix}/:vintageId/forms`)
+  .patch(async (req, res) => {
+    const _id = new ObjectId(req.params.vintageId)
+    const { formId } = req.body
+    await auditedCollection.updateOne({ _id }, { $addToSet: { forms: new ObjectId(formId) } })
+    res.status(200).json({ message: 'Form linked' })
+  })
+  // .delete(async (req, res) => {
+  //   const _id = new ObjectId(req.params.vintageId)
+  //   const { formId } = req.body
+  //   const response = await auditedCollection.updateOne({ _id }, { $pull: { forms: new ObjectId(formId) } })
+  //   res.status(200).json({ message: 'Form unlinked' })
+  // })
+
 
 router.use(stagesRoutes)
 

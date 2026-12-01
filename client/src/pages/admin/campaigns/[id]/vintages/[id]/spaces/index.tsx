@@ -55,13 +55,13 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
           />
         </ModalContent>
       </Modal>
-      <Title as="h4">Espaces</Title>
+      <Title as="h2">Espaces</Title>
       <Button
         className="fr-mb-2w"
         onClick={(event) => {
-          event.preventDefault()
-          setSelectedSpace()
-          setIsOpen(true)
+          event.preventDefault();
+          setSelectedSpace();
+          setIsOpen(true);
         }}
       >
         Nouvel espace
@@ -82,22 +82,26 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                 <tbody>
                   {(spaces ?? []).map((space: SpaceLight) => (
                     <tr key={space._id.toString()}>
-                      <td><Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">{space.structureId.toString()}</Link></td>
+                      <td>
+                        <Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">
+                          {space.structureId.toString()}
+                        </Link>
+                      </td>
                       <td>{SPACE_TYPE.find((item) => item.key === space.type)?.label ?? "Type inconnu"}</td>
                       <td>{space.closedAt?.toString()}</td>
                       <td>
                         <ButtonGroup isInlineFrom="xs" align="right">
                           <Button
-                            onClick={(event) => { event.preventDefault(); setSelectedSpace(space); setIsOpen(true)}}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              setSelectedSpace(space);
+                              setIsOpen(true);
+                            }}
                             variant="secondary"
                           >
                             Repousser
                           </Button>
-                          <Button
-                            color="error"
-                            onClick={(event) => handleDelete(event, space._id.toString())}
-                            variant="secondary"
-                          >
+                          <Button color="error" onClick={(event) => handleDelete(event, space._id.toString())} variant="secondary">
                             Supprimer
                           </Button>
                         </ButtonGroup>

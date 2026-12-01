@@ -6,7 +6,7 @@ const router = Router();
 const collection = "audit_logs";
 const prefix = `/admin/${collection}`;
 
-// /admin/logs
+// /admin/audit-logs
 router.route(prefix).get(async (_req, res) => {
   // return all logs
   const response = await db.collection(collection).find().toArray();

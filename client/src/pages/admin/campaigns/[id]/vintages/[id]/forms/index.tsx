@@ -13,7 +13,7 @@ export default function Forms({ forms }: { forms: FormListItem[] }) {
         <Col xs={12} md={8}>
           <Title as="h2">Formulaires</Title>
         </Col>
-        <Col xs={12} md={4}>
+        <Col xs={12} md={4} style={{ textAlign: "right" }}>
           <LinkForm />
         </Col>
       </Row>

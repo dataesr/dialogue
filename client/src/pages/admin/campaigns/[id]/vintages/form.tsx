@@ -133,13 +133,11 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
             />
           </Col>
           <Col>
-            <ButtonGroup isInlineFrom="xs" align="right">
-              {v && (
-                <Button onClick={handleDelete} color="error">
-                  Supprimer
-                </Button>
-              )}
-              <Button type="submit">Valider</Button>
+            <ButtonGroup isInlineFrom="sm" size="sm" align="right">
+              <Button type="submit" variant="secondary">
+                Valider
+              </Button>
+              {v && <Button onClick={handleDelete} color="error" icon="delete-bin-line" title="Supprimer" variant="secondary" />}
             </ButtonGroup>
           </Col>
         </Row>

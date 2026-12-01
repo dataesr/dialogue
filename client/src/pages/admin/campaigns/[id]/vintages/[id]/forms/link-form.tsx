@@ -43,7 +43,9 @@ export default function LinkForm() {
   const filteredForms = forms.filter((form) => form.name.toLowerCase().includes(search.trim().toLowerCase()));
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>Ajouter un formulaire au millésime</Button>
+      <Button size="sm" onClick={() => setIsOpen(true)}>
+        Ajouter un formulaire au millésime
+      </Button>
       <Modal isOpen={isOpen} hide={() => setIsOpen(false)} size="lg">
         <ModalTitle>Lié un formulaire</ModalTitle>
         <ModalContent>

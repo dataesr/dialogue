@@ -7,7 +7,7 @@ const FAKE_USER: AuthUser = {
   email: "user1@domain.com",
   id: "user1",
   name: "User 1",
-  role: "administrator",
+  role: "validator",
 }
 
 export function authMiddleware(req: Request, _res: Response, next: NextFunction) {

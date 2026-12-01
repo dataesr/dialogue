@@ -56,7 +56,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
             className="fr-mb-2w"
             onClick={(event) => {
               event.preventDefault();
-              setSelectedSpace();
+              setSelectedSpace(undefined);
               setIsOpen(true);
             }}
           >

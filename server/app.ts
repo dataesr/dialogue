@@ -10,7 +10,7 @@ const app: Express = express()
 const apiRoute = "/api"
 
 app.use(express.json())
-app.use(apiRoute, authMiddleware, requireRole("administrator", "reader", "contributor", "top-contributeur", "validator"))
+app.use(apiRoute, authMiddleware, requireRole("reader", "respondent", "respondent plus", "validator"))
 app.use(apiRoute, (req, _res, next) => {
   runWithContext(
     {

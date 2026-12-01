@@ -90,15 +90,6 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
           >
             {SPACE_TYPE.map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
           </Select>
-          {/* <TextInput
-        hint="2 à 255 caractères"
-        label="Etablissement"
-        message={(showErrors && errors?.structureId) ? <>{errors.structureId}</> : null}
-        messageType={(showErrors && errors?.structureId) ? "error" : null}
-        onChange={(event) => { event.preventDefault(); setSpace({ ...space, structureId: event.target.value }) }}
-        required
-        value={space.structureId}
-      /> */}
           <SearchableSelect
             aria-label="Rechercher un établissement par nom..."
             fullWidth

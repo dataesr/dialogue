@@ -60,10 +60,15 @@ To deploy in production, simply run this command from your staging branch :
   - Fermée -> closed
   - Archivée -> archived
 - Espaces -> spaces
-  - reponse -> Répondant
-  - supervision_s -> Superviseur niveau 1
-  - supervision_v -> Superviseur niveau 2
+  - Répondant- reponse
+  - Superviseur niveau 1 -> supervision_s
+  - Superviseur niveau 2 -> supervision_v
 - Etablissements -> structures
+- Roles -> roles
+  - Lecteur -> reader
+  - Répondant -> respondent
+  - Répondant plus -> respondent plus
+  - Valideur -> validator
 
 
 ## Users

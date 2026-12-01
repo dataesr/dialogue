@@ -1,6 +1,11 @@
 const surveyJson = {
     
   "elements": [
+        { 
+          "type": "text",
+          "name": "question2",
+          "title": "Quel est votre nom ?"
+        },
         {
           "type": "matrixdropdown",
           "name": "question1",
@@ -59,7 +64,23 @@ const surveyJson = {
           ],
           "allowAddRows": false,
           "rowCount": 5
-        }       
+        },
+        {
+          "type": "file",
+          "name": "Importer votre logo",
+          "allowImagesPreview": false,
+          "acceptedCategories": [
+            "image"
+          ]
+        },
+        {
+          "type": "file",
+          "name": "Importer votre document ici",
+          "allowImagesPreview": false,
+          "acceptedCategories": [
+            "document"
+          ]
+        }     
       ] 
 }
 

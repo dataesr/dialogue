@@ -183,32 +183,37 @@ changeStream.on('change', next => {
 
 router.route(`${prefix}/:vintageId/forms`)
   .patch(async (req, res) => {
-    const _id = new ObjectId(req.params.vintageId)
-    const { formId } = req.body
+    const _id = new ObjectId(req.params.vintageId);
+    const { formId } = req.body;
     const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } });
     if (!vintage) return res.status(404).json({ message: `No vintage found with id ${_id}` });
+
     const forms: VintageForm[] = vintage.forms ?? [];
     const id = new ObjectId(formId);
     if (forms.some((form) => form.id.equals(id))) return res.status(200).json({ message: "Form already linked" });
-    const order = forms.reduce((max, form) => Math.max(max, form.order), -1) + 1;
+    
+    const order = forms.length ? Math.max(...forms.map((f) => f.order)) + 1 : 0;
     await auditedCollection.updateOne({ _id }, { $set: { forms: [...forms, { id, order }] } });
-    res.status(200).json({ message: 'Form linked' })
+    res.status(200).json({ message: "Form linked" });
   })
   
-router.route(`${prefix}/:vintageId/forms/order`).patch(async (req, res) => {
-  const _id = new ObjectId(req.params.vintageId);
-  const { formIds } = req.body;
-  const forms: VintageForm[] = formIds.map((formId: string, order: number) => ({ id: new ObjectId(formId), order }));
-  await auditedCollection.updateOne({ _id }, { $set: { forms } });
-  res.status(200).json({ message: "Forms order saved" });
-});
-  // .delete(async (req, res) => {
-  //   const _id = new ObjectId(req.params.vintageId)
-  //   const { formId } = req.body
-  //   const response = await auditedCollection.updateOne({ _id }, { $pull: { forms: new ObjectId(formId) } })
-  //   res.status(200).json({ message: 'Form unlinked' })
-  // })
-
+router
+  .route(`${prefix}/:vintageId/forms/order`)
+  .patch(async (req, res) => {
+    const _id = new ObjectId(req.params.vintageId);
+    const { formIds } = req.body;
+    const forms: VintageForm[] = formIds.map((formId: string, order: number) => ({ id: new ObjectId(formId), order }));
+    await auditedCollection.updateOne({ _id }, { $set: { forms } });
+    res.status(200).json({ message: "Forms order saved" });
+  })
+  .delete(async (req, res) => {
+    const _id = new ObjectId(req.params.vintageId);
+    const formId = new ObjectId(req.body.formId);
+    const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } });
+    const forms = (vintage?.forms ?? []).filter((form: VintageForm) => !form.id.equals(formId)).map((form: VintageForm, order: number) => ({ ...form, order })); // utile pour ne pas avoir de trous dans les clés order
+    await auditedCollection.updateOne({ _id }, { $set: { forms } });
+    res.status(200).json({ message: "Form unlinked" });
+  });
 
 router.use(stagesRoutes)
 

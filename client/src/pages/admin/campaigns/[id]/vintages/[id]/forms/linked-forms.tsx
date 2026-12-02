@@ -17,6 +17,7 @@ export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
   const [savedIds, setSavedIds] = useState(() => ids(sortByOrder(forms)));
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
 
   useEffect(() => {
     const sorted = sortByOrder(forms);
@@ -56,11 +57,30 @@ export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
     queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
   };
 
+  const deleteForm = async (formId: string) => {
+    setDeleteError(false);
+    try {
+      const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/forms/order`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ formId }),
+      });
+      if (!response.ok) {
+        setDeleteError(true);
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
+    } catch {
+      setDeleteError(true);
+    }
+  };
+
   return (
     <Container fluid>
       <Row>
         <Col xs={12}>
           {saveError && <Alert description="Erreur lors de la sauvegarde de l'ordre" variant="error" />}
+          {deleteError && <Alert description="Erreur lors de la suppression du formulaire" variant="error" />}
           <div style={{ textAlign: "right" }}>
             <Button size="sm" disabled={!hasChanged} onClick={saveOrder} variant="secondary">
               Sauvegarder l'ordre
@@ -96,7 +116,14 @@ export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
                           <td>{sortedForms.indexOf(form) + 1}</td>
                           <td>{form.name}</td>
                           <td style={{ textAlign: "right" }}>
-                            <Button size="sm" color="error" icon="delete-bin-line" title="Supprimer" variant="secondary" />
+                            <Button
+                              size="sm"
+                              color="error"
+                              icon="delete-bin-line"
+                              title="Supprimer"
+                              variant="secondary"
+                              onClick={() => deleteForm(form._id)}
+                            />
                           </td>
                         </tr>
                       ))}

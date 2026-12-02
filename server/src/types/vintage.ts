@@ -5,6 +5,11 @@ import type { Space } from "./space.ts"
 
 export type VintageStatus = "draft" | "test" | "published" | "closed" | "archived"
 
+export interface VintageForm {
+  id: ObjectId;
+  order: number;
+}
+
 type AffiliationType = "invitationCode+email" | "email"
 
 export interface Vintage {
@@ -23,11 +28,11 @@ export interface Vintage {
   shortDescription?: string;
   spaces: Space[];
   status: VintageStatus;
-  forms: ObjectId[];
+  forms: VintageForm[];
 }
 
 export type VintageNew = Omit<Vintage, '_id' | 'forms' | 'numberOfSpaces' | 'modifiedBy' | 'modifiedAt' | 'spaces'>
 
 export type VintageLight = Omit<Vintage, 'campaignId' | 'campaignName' | 'spaces'>
 
-export type VintageWithForms = Omit<Vintage, 'forms'> & { forms: Form[] }
+export type VintageWithForms = Omit<Vintage, 'forms'> & { forms: (Form & { order: number })[] }

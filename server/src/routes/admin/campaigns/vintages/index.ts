@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb"
 
 import { auditedCollection as audit } from "../../../../services/auditedCollection.ts"
 import { db } from "../../../../services/mongo.ts"
-import type { Vintage, VintageNew } from "../../../../types/vintage.ts"
+import type { Vintage, VintageForm, VintageNew } from "../../../../types/vintage.ts";
 import stagesRoutes from "./spaces/index.ts"
 
 const router = Router()
@@ -73,62 +73,83 @@ router.route(prefix)
 router.route(`${prefix}/:vintageId`)
   .get(async (req, res) => {
     const _id = new ObjectId(req.params.vintageId)
-    const response = await db.collection(collection).aggregate([
-      { $match: { _id } },
-      { $limit: 1 },
-      {
-        $lookup: {
-          from: "campaigns",
-          localField: "campaignId",
-          foreignField: "_id",
-          as: "campaigns",
-        }
-      },
-      {
-        $lookup: {
-          from: "spaces",
-          localField: "_id",
-          foreignField: "vintageId",
-          as: "spaces",
+    const response = await db
+      .collection(collection)
+      .aggregate([
+        { $match: { _id } },
+        { $limit: 1 },
+        {
+          $lookup: {
+            from: "campaigns",
+            localField: "campaignId",
+            foreignField: "_id",
+            as: "campaigns",
+          },
         },
-      },
-      {
-        $lookup: {
-          from: "forms",
-          localField: "forms",
-          foreignField: "_id",
-          as: "forms",
+        {
+          $lookup: {
+            from: "spaces",
+            localField: "_id",
+            foreignField: "vintageId",
+            as: "spaces",
+          },
         },
-      },
-      {
-        $project: {
-          _id: 1,
-          campaign: { $first: "$campaigns" },
-          closesAt: 1,
-          forms: 1,
-          modifiedAt: 1,
-          modifiedBy: 1,
-          name: 1,
-          opensAt: 1,
-          spaces: 1,
-          status: 1,
-        }
-      },
-      {
-        $project: {
-          _id: 1,
-          campaignName: "$campaign.name",
-          closesAt: 1,
-          forms: 1,
-          modifiedAt: 1,
-          modifiedBy: 1,
-          name: 1,
-          opensAt: 1,
-          spaces: 1,
-          status: 1,
-        }
-      }
-    ]).toArray()
+        {
+          $lookup: {
+            from: "forms",
+            localField: "forms.id",
+            foreignField: "_id",
+            as: "linkedForms",
+          },
+        },
+        {
+          $addFields: {
+            forms: {
+              $sortArray: {
+                input: {
+                  $map: {
+                    input: "$forms",
+                    as: "link",
+                    in: {
+                      $mergeObjects: [{ $first: { $filter: { input: "$linkedForms", cond: { $eq: ["$$this._id", "$$link.id"] } } } }, { order: "$$link.order" }],
+                    },
+                  },
+                },
+                sortBy: { order: 1 },
+              },
+            },
+          },
+        },
+        {
+          $project: {
+            _id: 1,
+            campaign: { $first: "$campaigns" },
+            closesAt: 1,
+            forms: 1,
+            modifiedAt: 1,
+            modifiedBy: 1,
+            name: 1,
+            opensAt: 1,
+            spaces: 1,
+            status: 1,
+          },
+        },
+        {
+          $project: {
+            _id: 1,
+            campaignName: "$campaign.name",
+            closesAt: 1,
+            forms: 1,
+            modifiedAt: 1,
+            modifiedBy: 1,
+            name: 1,
+            opensAt: 1,
+            spaces: 1,
+            status: 1,
+          },
+        },
+      ])
+      .toArray();
     if (response.length === 0) return res.status(404).json({ message: `No vintage found with id ${_id}` })
     res.status(200).json(response[0])
   })
@@ -164,9 +185,23 @@ router.route(`${prefix}/:vintageId/forms`)
   .patch(async (req, res) => {
     const _id = new ObjectId(req.params.vintageId)
     const { formId } = req.body
-    await auditedCollection.updateOne({ _id }, { $addToSet: { forms: new ObjectId(formId) } })
+    const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } });
+    if (!vintage) return res.status(404).json({ message: `No vintage found with id ${_id}` });
+    const forms: VintageForm[] = vintage.forms ?? [];
+    const id = new ObjectId(formId);
+    if (forms.some((form) => form.id.equals(id))) return res.status(200).json({ message: "Form already linked" });
+    const order = forms.reduce((max, form) => Math.max(max, form.order), -1) + 1;
+    await auditedCollection.updateOne({ _id }, { $set: { forms: [...forms, { id, order }] } });
     res.status(200).json({ message: 'Form linked' })
   })
+  
+router.route(`${prefix}/:vintageId/forms/order`).patch(async (req, res) => {
+  const _id = new ObjectId(req.params.vintageId);
+  const { formIds } = req.body;
+  const forms: VintageForm[] = formIds.map((formId: string, order: number) => ({ id: new ObjectId(formId), order }));
+  await auditedCollection.updateOne({ _id }, { $set: { forms } });
+  res.status(200).json({ message: "Forms order saved" });
+});
   // .delete(async (req, res) => {
   //   const _id = new ObjectId(req.params.vintageId)
   //   const { formId } = req.body

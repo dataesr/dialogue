@@ -35,6 +35,7 @@ export default function Structures() {
                     <tr>
                       <th>Nom</th>
                       <th>Nom court</th>
+                      <th>Domaines</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -44,6 +45,7 @@ export default function Structures() {
                           <Link href={`${VITE_PAYSAGE_URL}/structures/${structure.paysageId}/presentation`} target="_blank">{structure.name}</Link>
                         </td>
                         <td>{structure?.shortName}</td>
+                        <td>{structure?.domains.join()}</td>
                       </tr>
                     ))}
                   </tbody>

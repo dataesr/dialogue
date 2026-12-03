@@ -99,7 +99,7 @@ Paysage assure le lien entre un nom de domaine d'adresse email et une structure 
 
 Un utilisateur de Dialogue peut en inviter un autre par email, ces utilisteurs auront un rôle identique ou "inférieur" au sien. Par exemple, un superviseur peut inviter des utilisateurs avec un rôle lecteur, contributeur ou superviseur.
 
-Pour les rôles de validateurs, le process est différent. Cf. Paysage et l'équipe de direction de la structure avec les adresses emails de la directrice / du directue rqui sont immédiatement ajoutés comme valideurs.
+Pour les rôles de validateurs, le process est différent. Cf. Paysage et l'équipe de direction de la structure avec les adresses emails de la directrice / du directeur qui sont immédiatement ajoutés comme valideurs.
 
 Sur le POC, il existe une page qui liste les différences entre les rôles de gouvernance dans Paysage et les rôles de valideurs dans Paysage (attention aux dates de validation): https://dialogue.dataesr.fr/admin/paysage/domaines. Donc soulève de potentiels problèmes.
 

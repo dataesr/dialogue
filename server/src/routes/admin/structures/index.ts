@@ -14,37 +14,53 @@ router
   .route(prefix)
   .get(async (_req, res) => {
     const response = await db.collection(collection).find({}, { limit: 100 }).toArray()
-    const response2 = response.map((structure) => ({
+    const structures = response.map((structure) => ({
       ...structure,
-      searchableText: `${structure.name} ${structure.shortName}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
+      searchableText: `${structure.pa} ${structure.name} ${structure.shortName}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
     }))
-    res.json(response2)
+    res.json(structures)
   })
   // It tooks 30"
   .post(async (_req, res) => {
     await db.collection(collection).deleteMany()
-    const actions = []
-    let condition = true
-    let start = 0
-    while (condition) {
-      const response = await fetch(`${PAYSAGE_API_URL}/autocomplete?types=structures&query=&limit=${perPage}&start=${start}`, {
+    let actions = []
+    let skip = 0
+    while (true) {
+      const response = await fetch(`${PAYSAGE_API_URL}/structures?limit=${perPage}&skip=${skip}`, {
         headers: { "X-API-KEY": PAYSAGE_API_KEY },
       })
       const structures = await response.json()
-      actions.push((structures?.data ?? []).map((structure) => ({
+      actions.push((structures?.data ?? []).map((structure: any) => ({
         insertOne: {
           document: {
-            name: structure?.name ?? structure?.nameEn,
+            domains: [],
+            name: structure?.currentName?.usualName ?? structure?.currentName?.nameEn,
             paysageId: structure.id,
-            shortName: structure?.shortName ?? structure?.acronymLocal ?? structure?.acronymFr ?? structure?.acronymEn,
+            shortName: structure?.currentName?.acronymFr ?? structure?.currentName?.acronymEn,
           }
         }
       })))
-      start += perPage
-      // TODO, Limitation from ES to 10000. Should use the dump instead ?
-      if (structures.length < perPage || start > 50000) condition = false
+      skip += perPage
+      if (structures.data.length < perPage) break
     }
     const actionsResponse = await db.collection(collection).bulkWrite(actions.flat(), { ordered: false })
+    actions = []
+    skip = 0
+    while (true) {
+      const response = await fetch(`${PAYSAGE_API_URL}/domains?limit=${perPage}&skip=${skip}`, {
+        headers: { "X-API-KEY": PAYSAGE_API_KEY },
+      })
+      const domains = await response.json()
+      actions.push((domains?.data ?? []).map((domain: any) => domain.structures.map((structure: any) => ({
+        updateOne: {
+          filter: { paysageId: structure.structureId },
+          update: { $push: { domains: domain.domainName } }
+        }
+      }))))
+      skip += perPage
+      if (domains.data.length < perPage) break
+    }
+    await db.collection(collection).bulkWrite(actions.flat().flat(), { ordered: false })
     res.json(actionsResponse)
   })
 

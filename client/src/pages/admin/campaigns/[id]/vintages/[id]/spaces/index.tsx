@@ -84,7 +84,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                         <tr key={space._id.toString()}>
                           <td>
                             <Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">
-                              {space.structure.name}
+                              {space?.structure?.name ?? space?.structureId}
                             </Link>
                           </td>
                           <td>{SPACE_TYPE.find((item) => item.key === space.type)?.label ?? "Type inconnu"}</td>

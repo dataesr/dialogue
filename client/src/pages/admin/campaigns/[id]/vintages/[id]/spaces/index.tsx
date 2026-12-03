@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, Link, Modal, ModalContent, ModalTitle, Title, Container, Row, Col } from "@dataesr/dsfr-plus";
+import { Button, ButtonGroup, Col, Container, Link, Modal, ModalContent, ModalTitle, Row, Title } from "@dataesr/dsfr-plus";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
@@ -35,7 +35,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
   return (
     <Container fluid>
       <Modal isOpen={isOpen} hide={() => setIsOpen(false)} size="lg">
-        <ModalTitle>{selectedSpace ? "Modifier" : "Créer"} un espace</ModalTitle>
+        <ModalTitle>{selectedSpace ? `Repousser la date de fermeture` : "Créer un espace"}</ModalTitle>
         <ModalContent>
           <SpaceForm
             afterSubmit={() => {
@@ -84,7 +84,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                         <tr key={space._id.toString()}>
                           <td>
                             <Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">
-                              {space.structureId.toString()}
+                              {space.structure.name}
                             </Link>
                           </td>
                           <td>{SPACE_TYPE.find((item) => item.key === space.type)?.label ?? "Type inconnu"}</td>

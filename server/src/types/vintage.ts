@@ -13,22 +13,22 @@ export interface VintageForm {
 type AffiliationType = "invitationCode+email" | "email"
 
 export interface Vintage {
-  _id: ObjectId;
-  affiliationType?: AffiliationType;
-  campaignId: ObjectId;
-  campaignName?: string;
-  closesAt?: Date;
-  description?: string;
-  modifiedAt: Date;
-  modifiedBy: string;
-  name: string;
-  numberOfSpaces: number;
-  opensAt?: Date;
-  publishedAt?: Date;
-  shortDescription?: string;
-  spaces: Space[];
-  status: VintageStatus;
-  forms: VintageForm[];
+  _id: ObjectId
+  affiliationType?: AffiliationType
+  campaignId: ObjectId
+  campaignName?: string
+  closesAt?: Date
+  description?: string
+  forms: VintageForm[]
+  modifiedAt: Date
+  modifiedBy: string
+  name: string
+  numberOfSpaces: number
+  opensAt?: Date
+  publishedAt?: Date
+  shortDescription?: string
+  spaces: Space[]
+  status: VintageStatus
 }
 
 export type VintageNew = Omit<Vintage, '_id' | 'forms' | 'numberOfSpaces' | 'modifiedBy' | 'modifiedAt' | 'spaces'>

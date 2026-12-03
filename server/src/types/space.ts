@@ -1,5 +1,7 @@
 import type { ObjectId } from "mongodb"
 
+import type { Structure } from "./structure.ts"
+
 export type SpaceType = "reponse" | "supervision_s" | "supervision_v" | "admin"
 
 export interface Space {
@@ -10,6 +12,7 @@ export interface Space {
   closureReason?: string
   modifiedAt: Date
   modifiedBy: string
+  structure: Structure
   structureId: ObjectId
   type: SpaceType
   vintageId: ObjectId

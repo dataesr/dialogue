@@ -92,6 +92,25 @@ router.route(`${prefix}/:vintageId`)
             localField: "_id",
             foreignField: "vintageId",
             as: "spaces",
+            pipeline: [{
+              $lookup: {
+                from: "structures",
+                localField: "structureId",
+                foreignField: "paysageId",
+                as: "structures",
+              }
+            }, {
+              $project: {
+                _id: 1,
+                closedAt: 1,
+                modifiedAt: 1,
+                modifiedBy: 1,
+                structureId: 1,
+                structure: { $first: "$structures" },
+                type: 1,
+                vintageId: 1,
+              }
+            }]
           },
         },
         {
@@ -191,12 +210,12 @@ router.route(`${prefix}/:vintageId/forms`)
     const forms: VintageForm[] = vintage.forms ?? [];
     const id = new ObjectId(formId);
     if (forms.some((form) => form.id.equals(id))) return res.status(200).json({ message: "Form already linked" });
-    
+
     const order = forms.length ? Math.max(...forms.map((f) => f.order)) + 1 : 0;
     await auditedCollection.updateOne({ _id }, { $set: { forms: [...forms, { id, order }] } });
     res.status(200).json({ message: "Form linked" });
   })
-  
+
 router
   .route(`${prefix}/:vintageId/forms/order`)
   .patch(async (req, res) => {

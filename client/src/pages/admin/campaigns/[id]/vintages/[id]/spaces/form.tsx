@@ -79,7 +79,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
       {!isError && isLoading && <Text>Chargement des espaces...</Text>}
       {!isError && !isLoading && (
         <form onSubmit={handleSubmit}>
-          <Select
+          {!s && <Select
             aria-label="Type"
             isRequired
             label="Type"
@@ -89,8 +89,8 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
             value={space.type}
           >
             {SPACE_TYPE.map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
-          </Select>
-          <SearchableSelect
+          </Select>}
+          {!s && <SearchableSelect
             aria-label="Rechercher un établissement par nom..."
             fullWidth
             icon="search-line"
@@ -128,7 +128,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
                   <SearchableSelect.Empty>Aucun établissement trouvé</SearchableSelect.Empty>
                 )}
             </SearchableSelect.Content>
-          </SearchableSelect>
+          </SearchableSelect>}
           <TextInput
             label="Fermeture"
             onChange={(event) => { event.preventDefault(); setSpace({ ...space, closedAt: event.target.value }) }}

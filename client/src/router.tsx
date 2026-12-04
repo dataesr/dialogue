@@ -1,5 +1,7 @@
+import { useContext, useEffect } from "react"
 import { Route, Routes } from "react-router-dom"
 
+import { AuthContext } from "./contexts/AuthContext.tsx"
 import Layout from "./layout/index.tsx"
 import Logs from "./pages/admin/audit-logs/index.tsx"
 import Builder from "./pages/admin/builder/index.tsx"
@@ -10,6 +12,26 @@ import Structures from "./pages/admin/structures/index.tsx"
 import Users from "./pages/admin/users/index.tsx"
 
 export default function Router() {
+  const user = useContext(AuthContext)
+
+  // TODO: does not work anymore because of (?) the useEffect
+  useEffect(() => {
+    const { fetch: originalFetch } = window
+    if(window) {
+      window.fetch = async (...args: Parameters<typeof originalFetch>) => {
+        const [url, config] = args
+        const conf = {
+          ...config,
+          headers: {
+            ...(config?.headers ?? {}),
+            "X-API-TOKEN": user ?? "",
+          }
+        }
+        return originalFetch(url, conf)
+      }
+    }
+  }, [user])
+
   return (
     <Routes>
       <Route element={<Layout />}>

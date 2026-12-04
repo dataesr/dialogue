@@ -3,17 +3,17 @@ import { createContext, useEffect, useState } from "react"
 export const AuthContext = createContext(null)
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState("")
+  const [user, setUser] = useState(undefined)
 
   const decodeAccessToken = (token: string | null): AccessTokenClaims | null => {
-    const part = token?.split('.')[1];
-    if (!part) return null;
+    const part = token?.split('.')[1]
+    if (!part) return null
     try {
-      const bin = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes)) as AccessTokenClaims;
+      const bin = atob(part.replace(/-/g, '+').replace(/_/g, '/'))
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+      return JSON.parse(new TextDecoder().decode(bytes)) as AccessTokenClaims
     } catch {
-      return null;
+      return null
     }
   }
 
@@ -25,10 +25,14 @@ export const AuthProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
         method: "POST",
       })
-      const token = await response.json()
-      const _user = decodeAccessToken(token.accessToken)
-      setUser(_user)
-      return
+      if (response.ok) {
+        const token = await response.json()
+        const _user = decodeAccessToken(token.accessToken)
+        setUser(_user)
+      } else {
+        setUser(undefined)
+      }
+
     }
     getData()
   }, [])
@@ -37,5 +41,5 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={user}>
       {children}
     </AuthContext.Provider>
-  );
+  )
 }

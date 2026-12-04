@@ -32,7 +32,7 @@ cf. documentation https://kit.dev.dataesr.ovh/ui/app/kit-provider
 
 `npm start`
 
-Client: http://localhost:5173/
+Client: https://dialogue.local.dev.dataesr.ovh:5173
 Server: http://localhost:3000/
 
 
@@ -60,7 +60,7 @@ To deploy in production, simply run this command from your staging branch :
   - Fermée -> closed
   - Archivée -> archived
 - Espaces -> spaces
-  - Répondant- reponse
+  - Répondant -> reponse
   - Superviseur niveau 1 -> supervision_s
   - Superviseur niveau 2 -> supervision_v
 - Etablissements -> structures

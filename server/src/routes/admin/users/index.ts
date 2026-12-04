@@ -22,7 +22,7 @@ router
       firstName: req.body.firstName,
       isActive: true,
       lastName: req.body.lastName,
-      role: "user",
+      role: "reader",
     }
     const response = await auditedCollection.insertOne(user)
     res.status(201).json({

@@ -18,6 +18,7 @@ export const AuthProvider = ({ children }) => {
   }
 
   useEffect(() => {
+    // TODO: refetch frequently
     const getData = async () => {
       const response = await fetch("https://compte.dev.dataesr.ovh/api/tokens", {
         credentials: "include",

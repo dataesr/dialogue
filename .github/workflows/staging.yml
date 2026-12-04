@@ -9,7 +9,7 @@ env:
   # Must match k8s deployment name
   DEPLOYMENT: dialogue
   DEPLOYMENT_NAMESPACE: dialogue
-  DEPLOYMENT_URL: https://dialogue.staging.dataesr.ovh
+  DEPLOYMENT_URL: https://dialogue.dev.dataesr.ovh/
   MM_NOTIFICATION_CHANNEL: bots
 
 jobs:

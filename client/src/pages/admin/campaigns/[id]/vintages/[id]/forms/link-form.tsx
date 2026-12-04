@@ -1,30 +1,30 @@
-import { Alert, Button, Container, Col, Row, Text, Modal, ModalTitle, ModalContent, TextInput } from "@dataesr/dsfr-plus";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Alert, Button, Col, Container, Modal, ModalContent, ModalTitle, Row, Text, TextInput } from "@dataesr/dsfr-plus"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
+import { useParams } from "react-router-dom"
 
-import type { Form } from "../../../../../../../../../server/src/types/forms";
+import type { Form } from "../../../../../../../../../server/src/types/forms"
 
-type FormListItem = Omit<Form, "_id"> & { _id: string };
+type FormListItem = Omit<Form, "_id"> & { _id: string }
 
 export default function LinkForm() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [linkError, setLinkError] = useState(false);
-  const { campaignId, vintageId } = useParams();
-  const queryClient = useQueryClient();
+  const [isOpen, setIsOpen] = useState(false)
+  const [search, setSearch] = useState("")
+  const [linkError, setLinkError] = useState(false)
+  const { campaignId, vintageId } = useParams()
+  const queryClient = useQueryClient()
 
   const linkForm = async (formId: string) => {
-    setLinkError(false);
+    setLinkError(false)
     const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/forms`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ formId }),
-    });
-    if (!response.ok) return setLinkError(true);
-    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
-    setIsOpen(false);
-  };
+    })
+    if (!response.ok) return setLinkError(true)
+    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+    setIsOpen(false)
+  }
 
   const {
     data: forms = [],
@@ -33,14 +33,15 @@ export default function LinkForm() {
   } = useQuery<FormListItem[]>({
     queryKey: ["forms"],
     queryFn: async () => {
-      const response = await fetch("/api/admin/forms");
-      if (!response.ok) throw new Error(`Erreur ${response.status}`);
-      return response.json();
+      const response = await fetch("/api/admin/forms")
+      if (!response.ok) throw new Error(`Erreur ${response.status}`)
+      return response.json()
     },
     enabled: isOpen,
-  });
+  })
 
-  const filteredForms = forms.filter((form) => form.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const filteredForms = forms.filter((form) => form.name.toLowerCase().includes(search.trim().toLowerCase()))
+
   return (
     <>
       <Button size="sm" onClick={() => setIsOpen(true)}>
@@ -93,5 +94,5 @@ export default function LinkForm() {
         </ModalContent>
       </Modal>
     </>
-  );
+  )
 }

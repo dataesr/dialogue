@@ -32,8 +32,8 @@ export default function Vintages({ vintages = [] }: { vintages: VintageLight[] }
         <ModalContent>
           <VintageForm
             afterSubmit={() => {
-              queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId] });
-              setIsOpen(false);
+              queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId] })
+              setIsOpen(false)
             }}
           />
         </ModalContent>
@@ -42,8 +42,8 @@ export default function Vintages({ vintages = [] }: { vintages: VintageLight[] }
       <Button
         className="fr-mb-2w"
         onClick={(event) => {
-          event.preventDefault();
-          setIsOpen(true);
+          event.preventDefault()
+          setIsOpen(true)
         }}
       >
         Nouveau millésime
@@ -81,5 +81,5 @@ export default function Vintages({ vintages = [] }: { vintages: VintageLight[] }
         </div>
       </div>
     </>
-  );
+  )
 }

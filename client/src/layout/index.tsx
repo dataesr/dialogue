@@ -58,5 +58,5 @@ export default function Layout() {
         </Link>
       </Footer>
     </>
-  );
+  )
 }

@@ -1,79 +1,79 @@
-import { Alert, Button, Container, Row, Col } from "@dataesr/dsfr-plus";
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Alert, Button, Col, Container, Row } from "@dataesr/dsfr-plus"
+import { useQueryClient } from "@tanstack/react-query"
+import { useEffect, useState } from "react"
+import { useParams } from "react-router-dom"
 
-import type { Form } from "../../../../../../../../../server/src/types/forms";
+import type { Form } from "../../../../../../../../../server/src/types/forms"
 
-type FormListItem = Omit<Form, "_id"> & { _id: string; order?: number };
+type FormListItem = Omit<Form, "_id"> & { _id: string; order?: number }
 
-const sortByOrder = (forms: FormListItem[]) => [...forms].sort((a, b) => (a.order ?? 100) - (b.order ?? 100)); // 100 pour les placer à la fin si par de order
-const ids = (forms: FormListItem[]) => forms.map((form) => form._id);
+const sortByOrder = (forms: FormListItem[]) => [...forms].sort((a, b) => (a.order ?? 100) - (b.order ?? 100)) // 100 pour les placer à la fin si par de order
+const ids = (forms: FormListItem[]) => forms.map((form) => form._id)
 
 export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
-  const { campaignId, vintageId } = useParams();
-  const queryClient = useQueryClient();
-  const [sortedForms, setSortedForms] = useState(() => sortByOrder(forms));
-  const [savedIds, setSavedIds] = useState(() => ids(sortByOrder(forms)));
-  const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState(false);
-  const [deleteError, setDeleteError] = useState(false);
+  const { campaignId, vintageId } = useParams()
+  const queryClient = useQueryClient()
+  const [sortedForms, setSortedForms] = useState(() => sortByOrder(forms))
+  const [savedIds, setSavedIds] = useState(() => ids(sortByOrder(forms)))
+  const [draggedId, setDraggedId] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
 
   useEffect(() => {
-    const sorted = sortByOrder(forms);
-    setSortedForms(sorted);
-    setSavedIds(ids(sorted));
-  }, [forms]);
+    const sorted = sortByOrder(forms)
+    setSortedForms(sorted)
+    setSavedIds(ids(sorted))
+  }, [forms])
 
-  const hasChanged = ids(sortedForms).join() !== savedIds.join();
+  const hasChanged = ids(sortedForms).join() !== savedIds.join()
 
   const moveBefore = (targetId: string) => {
-    if (!draggedId || draggedId === targetId) return; // rien à faire si même élément : optimisation
+    if (!draggedId || draggedId === targetId) return // rien à faire si même élément : optimisation
 
-    const dragged = sortedForms.find((item) => item._id === draggedId);
-    if (!dragged) return; // si find() renvoie undefined
+    const dragged = sortedForms.find((item) => item._id === draggedId)
+    if (!dragged) return // si find() renvoie undefined
 
-    const rest = sortedForms.filter((item) => item._id !== draggedId); // nouveau tableau sans l'élément déplacé
+    const rest = sortedForms.filter((item) => item._id !== draggedId) // nouveau tableau sans l'élément déplacé
 
     rest.splice(
       // insertion avant la cible. TODO: A voir comment insérer en derniere position
       rest.findIndex((item) => item._id === targetId),
       0,
       dragged,
-    );
+    )
 
-    setSortedForms(rest);
-  };
+    setSortedForms(rest)
+  }
 
   const saveOrder = async () => {
-    setSaveError(false);
+    setSaveError(false)
     const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/forms/order`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ formIds: ids(sortedForms) }),
-    });
-    if (!response.ok) return setSaveError(true);
-    setSavedIds(ids(sortedForms));
-    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
-  };
+    })
+    if (!response.ok) return setSaveError(true)
+    setSavedIds(ids(sortedForms))
+    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+  }
 
   const deleteForm = async (formId: string) => {
-    setDeleteError(false);
+    setDeleteError(false)
     try {
       const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/forms/order`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ formId }),
-      });
+      })
       if (!response.ok) {
-        setDeleteError(true);
-        return;
+        setDeleteError(true)
+        return
       }
-      queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
+      queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
     } catch {
-      setDeleteError(true);
+      setDeleteError(true)
     }
-  };
+  }
 
   return (
     <Container fluid>
@@ -107,8 +107,8 @@ export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
                           draggable
                           onDragStart={() => setDraggedId(form._id)} // sauvegarde de l'id en cours de déplacement
                           onDragOver={(e) => {
-                            e.preventDefault(); // pour accepter le drop
-                            moveBefore(form._id); // place l'élément avant celui survolé
+                            e.preventDefault() // pour accepter le drop
+                            moveBefore(form._id) // place l'élément avant celui survolé
                           }}
                           onDragEnd={() => setDraggedId(null)} // fin du drag
                           style={{ cursor: "grab" }}
@@ -136,5 +136,5 @@ export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
         </Col>
       </Row>
     </Container>
-  );
+  )
 }

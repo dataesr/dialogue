@@ -6,8 +6,8 @@ import type { Space } from "./space.ts"
 export type VintageStatus = "draft" | "test" | "published" | "closed" | "archived"
 
 export interface VintageForm {
-  id: ObjectId;
-  order: number;
+  id: ObjectId
+  order: number
 }
 
 type AffiliationType = "invitationCode+email" | "email"

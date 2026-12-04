@@ -1,36 +1,36 @@
-import { Button, ButtonGroup, Col, Container, Link, Modal, ModalContent, ModalTitle, Row, Title } from "@dataesr/dsfr-plus";
-import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Button, ButtonGroup, Col, Container, Link, Modal, ModalContent, ModalTitle, Row, Title } from "@dataesr/dsfr-plus"
+import { useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
+import { useParams } from "react-router-dom"
 
-import type { Space, SpaceLight } from "../../../../../../../../../server/src/types/space";
-import SpaceForm from "./form";
+import type { Space, SpaceLight } from "../../../../../../../../../server/src/types/space"
+import SpaceForm from "./form"
 
-const { VITE_PAYSAGE_URL } = import.meta.env;
+const { VITE_PAYSAGE_URL } = import.meta.env
 
 const SPACE_TYPE = [
   { key: "reponse", label: "Répondant" },
   { key: "supervision_s", label: "Superviseur niveau 1" },
   { key: "supervision_v", label: "Superviseur niveau 2" },
   { key: "admin", label: "Administrateur" },
-];
+]
 
 export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [selectedSpace, setSelectedSpace] = useState<Space | undefined>();
-  const queryClient = useQueryClient();
-  const { campaignId, vintageId } = useParams();
+  const [isOpen, setIsOpen] = useState<boolean>(false)
+  const [selectedSpace, setSelectedSpace] = useState<Space | undefined>()
+  const queryClient = useQueryClient()
+  const { campaignId, vintageId } = useParams()
 
   const handleDelete = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, spaceId: string) => {
-    event.preventDefault();
+    event.preventDefault()
     await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/spaces/${spaceId}`, {
       headers: {
         "Content-Type": "application/json",
       },
       method: "DELETE",
-    });
-    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
-  };
+    })
+    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+  }
 
   return (
     <Container fluid>
@@ -39,8 +39,8 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
         <ModalContent>
           <SpaceForm
             afterSubmit={() => {
-              queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
-              setIsOpen(false);
+              queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+              setIsOpen(false)
             }}
             s={selectedSpace}
           />
@@ -55,9 +55,9 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
             size="sm"
             className="fr-mb-2w"
             onClick={(event) => {
-              event.preventDefault();
-              setSelectedSpace(undefined);
-              setIsOpen(true);
+              event.preventDefault()
+              setSelectedSpace(undefined)
+              setIsOpen(true)
             }}
           >
             Nouvel espace
@@ -93,9 +93,9 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                             <ButtonGroup isInlineFrom="sm" size="sm" align="right">
                               <Button
                                 onClick={(event) => {
-                                  event.preventDefault();
-                                  setSelectedSpace(space);
-                                  setIsOpen(true);
+                                  event.preventDefault()
+                                  setSelectedSpace(space)
+                                  setIsOpen(true)
                                 }}
                                 variant="secondary"
                               >
@@ -115,5 +115,5 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
         </Col>
       </Row>
     </Container>
-  );
+  )
 }

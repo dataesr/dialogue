@@ -1,10 +1,10 @@
-import { ObjectId } from "mongodb";
+import { ObjectId } from "mongodb"
 
 export interface Form {
-  _id: ObjectId;
-  name: string;
-  description: string;
-  addedAt: Date;
-  addedBy: string;
-  form: unknown;
+  _id: ObjectId
+  addedAt: Date
+  addedBy: string
+  description: string
+  form: unknown
+  name: string
 }

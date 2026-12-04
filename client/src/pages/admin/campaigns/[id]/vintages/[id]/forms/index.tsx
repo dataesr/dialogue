@@ -1,10 +1,10 @@
-import { Container, Row, Col, Title } from "@dataesr/dsfr-plus";
-import LinkedForms from "./linked-forms";
+import { Col, Container, Row, Title } from "@dataesr/dsfr-plus"
+import LinkedForms from "./linked-forms"
 
-import type { Form } from "../../../../../../../../../server/src/types/forms";
-import LinkForm from "./link-form";
+import type { Form } from "../../../../../../../../../server/src/types/forms"
+import LinkForm from "./link-form"
 
-type FormListItem = Omit<Form, "_id"> & { _id: string };
+type FormListItem = Omit<Form, "_id"> & { _id: string }
 
 export default function Forms({ forms }: { forms: FormListItem[] }) {
   return (
@@ -28,5 +28,5 @@ export default function Forms({ forms }: { forms: FormListItem[] }) {
         </Col>
       </Row>
     </Container>
-  );
+  )
 }

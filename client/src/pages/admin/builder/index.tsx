@@ -1,12 +1,14 @@
 import { Title } from "@dataesr/dsfr-plus"
-import 'survey-core/survey-core.css';
-import Forms from './forms';
+
+import Forms from "./forms"
+
+import "survey-core/survey-core.css"
 
 export default function Builder() {
-    return(
+    return (
         <>
             <section>
-                <Title className="fr-my-3w">Survey JS Builder</Title>            
+                <Title className="fr-my-3w">Survey JS Builder</Title>
                 <Forms />
             </section>
         </>

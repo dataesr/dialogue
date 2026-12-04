@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb"
 
 import { auditedCollection as audit } from "../../../../services/auditedCollection.ts"
 import { db } from "../../../../services/mongo.ts"
-import type { Vintage, VintageForm, VintageNew } from "../../../../types/vintage.ts";
+import type { Vintage, VintageForm, VintageNew } from "../../../../types/vintage.ts"
 import stagesRoutes from "./spaces/index.ts"
 
 const router = Router()
@@ -168,7 +168,7 @@ router.route(`${prefix}/:vintageId`)
           },
         },
       ])
-      .toArray();
+      .toArray()
     if (response.length === 0) return res.status(404).json({ message: `No vintage found with id ${_id}` })
     res.status(200).json(response[0])
   })
@@ -176,7 +176,7 @@ router.route(`${prefix}/:vintageId`)
     const _id = new ObjectId(req.params.vintageId)
     const { _id: _, ...vintage }: Vintage = req.body
     const errors: { name?: string, status?: string } = {}
-    if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters";
+    if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters"
     if (Object.keys(errors).length > 0) return res.status(304).json({ message: Object.values(errors).join("\n") })
     const vintageId = new ObjectId(_id)
     const response = await auditedCollection.updateOne({ _id: vintageId }, { $set: { ...vintage } })
@@ -193,46 +193,46 @@ router.route(`${prefix}/:vintageId`)
   })
 
 const changeStream = db.collection(collection).watch(
-  [{ $match: { operationType: 'delete' } }]
+  [{ $match: { operationType: "delete" } }]
 )
-changeStream.on('change', next => {
-  if (next.operationType !== 'delete') return;
-  spacesAuditedCollection.deleteMany({ vintageId: next.documentKey._id });
+changeStream.on("change", next => {
+  if (next.operationType !== "delete") return
+  spacesAuditedCollection.deleteMany({ vintageId: next.documentKey._id })
 })
 
 router.route(`${prefix}/:vintageId/forms`)
   .patch(async (req, res) => {
-    const _id = new ObjectId(req.params.vintageId);
-    const { formId } = req.body;
-    const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } });
-    if (!vintage) return res.status(404).json({ message: `No vintage found with id ${_id}` });
+    const _id = new ObjectId(req.params.vintageId)
+    const { formId } = req.body
+    const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } })
+    if (!vintage) return res.status(404).json({ message: `No vintage found with id ${_id}` })
 
-    const forms: VintageForm[] = vintage.forms ?? [];
-    const id = new ObjectId(formId);
-    if (forms.some((form) => form.id.equals(id))) return res.status(200).json({ message: "Form already linked" });
+    const forms: VintageForm[] = vintage.forms ?? []
+    const id = new ObjectId(formId)
+    if (forms.some((form) => form.id.equals(id))) return res.status(200).json({ message: "Form already linked" })
 
-    const order = forms.length ? Math.max(...forms.map((f) => f.order)) + 1 : 0;
-    await auditedCollection.updateOne({ _id }, { $set: { forms: [...forms, { id, order }] } });
-    res.status(200).json({ message: "Form linked" });
+    const order = forms.length ? Math.max(...forms.map((f) => f.order)) + 1 : 0
+    await auditedCollection.updateOne({ _id }, { $set: { forms: [...forms, { id, order }] } })
+    res.status(200).json({ message: "Form linked" })
   })
 
 router
   .route(`${prefix}/:vintageId/forms/order`)
   .patch(async (req, res) => {
-    const _id = new ObjectId(req.params.vintageId);
-    const { formIds } = req.body;
-    const forms: VintageForm[] = formIds.map((formId: string, order: number) => ({ id: new ObjectId(formId), order }));
-    await auditedCollection.updateOne({ _id }, { $set: { forms } });
-    res.status(200).json({ message: "Forms order saved" });
+    const _id = new ObjectId(req.params.vintageId)
+    const { formIds } = req.body
+    const forms: VintageForm[] = formIds.map((formId: string, order: number) => ({ id: new ObjectId(formId), order }))
+    await auditedCollection.updateOne({ _id }, { $set: { forms } })
+    res.status(200).json({ message: "Forms order saved" })
   })
   .delete(async (req, res) => {
-    const _id = new ObjectId(req.params.vintageId);
-    const formId = new ObjectId(req.body.formId);
-    const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } });
-    const forms = (vintage?.forms ?? []).filter((form: VintageForm) => !form.id.equals(formId)).map((form: VintageForm, order: number) => ({ ...form, order })); // utile pour ne pas avoir de trous dans les clés order
-    await auditedCollection.updateOne({ _id }, { $set: { forms } });
-    res.status(200).json({ message: "Form unlinked" });
-  });
+    const _id = new ObjectId(req.params.vintageId)
+    const formId = new ObjectId(req.body.formId)
+    const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } })
+    const forms = (vintage?.forms ?? []).filter((form: VintageForm) => !form.id.equals(formId)).map((form: VintageForm, order: number) => ({ ...form, order })) // utile pour ne pas avoir de trous dans les clés order
+    await auditedCollection.updateOne({ _id }, { $set: { forms } })
+    res.status(200).json({ message: "Form unlinked" })
+  })
 
 router.use(stagesRoutes)
 

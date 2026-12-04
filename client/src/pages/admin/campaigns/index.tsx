@@ -44,8 +44,8 @@ export default function Campaigns() {
         <ModalContent>
           <CampaignForm
             afterSubmit={() => {
-              queryClient.invalidateQueries({ queryKey: ["campaigns"] });
-              setIsOpen(false);
+              queryClient.invalidateQueries({ queryKey: ["campaigns"] })
+              setIsOpen(false)
             }}
           />
         </ModalContent>
@@ -54,8 +54,8 @@ export default function Campaigns() {
       <Button
         className="fr-mb-2w"
         onClick={(event) => {
-          event.preventDefault();
-          setIsOpen(true);
+          event.preventDefault()
+          setIsOpen(true)
         }}
       >
         Nouvelle campagne
@@ -97,5 +97,5 @@ export default function Campaigns() {
         </div>
       )}
     </>
-  );
+  )
 }

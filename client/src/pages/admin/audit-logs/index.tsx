@@ -1,21 +1,21 @@
-import { Alert, Badge, Button, Col, Container, Row, Select, SelectOption, Text, TextInput, Title } from "@dataesr/dsfr-plus";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { Alert, Badge, Button, Col, Container, Row, Select, SelectOption, Text, TextInput, Title } from "@dataesr/dsfr-plus"
+import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 
-import type { Log } from "../../../../../server/src/types/logs";
+import type { Log } from "../../../../../server/src/types/logs"
 
-type SortField = "timestamp" | "user" | "action" | "collection";
-type SortOrder = "asc" | "desc";
+type SortField = "timestamp" | "user" | "action" | "collection"
+type SortOrder = "asc" | "desc"
 
 function sortValue(log: Log, field: SortField): string | number {
-  if (field === "timestamp") return new Date(log.timestamp).getTime();
-  return log[field] ?? "";
+  if (field === "timestamp") return new Date(log.timestamp).getTime()
+  return log[field] ?? ""
 }
 
 function formatValue(value: unknown): string {
-  if (value === null || value === undefined) return "∅";
-  if (typeof value === "object") return JSON.stringify(value);
-  return String(value);
+  if (value === null || value === undefined) return "∅"
+  if (typeof value === "object") return JSON.stringify(value)
+  return String(value)
 }
 
 export default function Logs() {
@@ -26,56 +26,56 @@ export default function Logs() {
   } = useQuery<Log[]>({
     queryKey: ["logs"],
     queryFn: async () => {
-      const response = await fetch("/api/admin/audit_logs");
-      if (!response.ok) throw new Error(`Erreur ${response.status}`);
-      return response.json();
+      const response = await fetch("/api/admin/audit_logs")
+      if (!response.ok) throw new Error(`Erreur ${response.status}`)
+      return response.json()
     },
-  });
+  })
 
-  const [now] = useState(() => Date.now());
-  const [filters, setFilters] = useState({ search: "", user: "all", action: "all", collection: "all", period: "7" });
+  const [now] = useState(() => Date.now())
+  const [filters, setFilters] = useState({ search: "", user: "all", action: "all", collection: "all", period: "7" })
   const [sort, setSort] = useState<{ field: SortField; order: SortOrder }>({
     field: "timestamp",
     order: "desc",
-  });
+  })
 
   const uniqueItem = (get: (log: Log) => string) =>
     Array.from(new Set((logs ?? []).map(get)))
       .filter(Boolean)
-      .sort();
+      .sort()
 
   const options = {
     user: uniqueItem((l) => l.user),
     action: uniqueItem((l) => l.action),
     collection: uniqueItem((l) => l.collection),
-  };
+  }
 
   // Début de la période en ms ("all" = pas de borne) : jours × 24 h × 60 min × 60 s × 1000 ms
-  const since = filters.period === "all" ? 0 : now - Number(filters.period) * 24 * 60 * 60 * 1000;
+  const since = filters.period === "all" ? 0 : now - Number(filters.period) * 24 * 60 * 60 * 1000
   // Recherche insensible à la casse et aux espaces en début/fin
-  const search = filters.search.trim().toLowerCase();
-  const direction = sort.order === "asc" ? 1 : -1;
+  const search = filters.search.trim().toLowerCase()
+  const direction = sort.order === "asc" ? 1 : -1
 
   const rows = (logs ?? [])
     .filter((log) => {
-      if (new Date(log.timestamp).getTime() < since) return false;
-      if (filters.user !== "all" && log.user !== filters.user) return false;
-      if (filters.action !== "all" && log.action !== filters.action) return false;
-      if (filters.collection !== "all" && log.collection !== filters.collection) return false;
+      if (new Date(log.timestamp).getTime() < since) return false
+      if (filters.user !== "all" && log.user !== filters.user) return false
+      if (filters.action !== "all" && log.action !== filters.action) return false
+      if (filters.collection !== "all" && log.collection !== filters.collection) return false
       if (search) {
-        const haystack = [log.user, log.action, log.collection, String(log.documentId), ...(log.changes ?? []).map((c) => c.field)];
-        if (!haystack.join(" ").toLowerCase().includes(search)) return false;
+        const haystack = [log.user, log.action, log.collection, String(log.documentId), ...(log.changes ?? []).map((c) => c.field)]
+        if (!haystack.join(" ").toLowerCase().includes(search)) return false
       }
-      return true;
+      return true
     })
     .sort((a, b) => {
-      const va = sortValue(a, sort.field);
-      const vb = sortValue(b, sort.field);
-      return (va < vb ? -1 : va > vb ? 1 : 0) * direction; // direction vaut 1 ou -1 et permet d'inverser le sens
-    });
+      const va = sortValue(a, sort.field)
+      const vb = sortValue(b, sort.field)
+      return (va < vb ? -1 : va > vb ? 1 : 0) * direction // direction vaut 1 ou -1 et permet d'inverser le sens
+    })
 
-  const setFilter = (key: "search" | "user" | "action" | "collection" | "period", value: string) => setFilters((prev) => ({ ...prev, [key]: value }));
-  const toggleSort = (field: SortField) => setSort((prev) => (prev.field === field ? { field, order: prev.order === "asc" ? "desc" : "asc" } : { field, order: field === "timestamp" ? "desc" : "asc" }));
+  const setFilter = (key: "search" | "user" | "action" | "collection" | "period", value: string) => setFilters((prev) => ({ ...prev, [key]: value }))
+  const toggleSort = (field: SortField) => setSort((prev) => (prev.field === field ? { field, order: prev.order === "asc" ? "desc" : "asc" } : { field, order: field === "timestamp" ? "desc" : "asc" }))
 
   return (
     <>
@@ -206,5 +206,5 @@ export default function Logs() {
         </Container>
       )}
     </>
-  );
+  )
 }

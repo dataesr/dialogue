@@ -1,4 +1,4 @@
-import { Alert, Breadcrumb, Container, Col, Link, Row, Text, Title } from "@dataesr/dsfr-plus"
+import { Alert, Breadcrumb, Col, Container, Link, Row, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
@@ -6,17 +6,17 @@ import { useParams } from "react-router-dom"
 import VintageFormComponent from "../form"
 import Spaces from "./spaces"
 
-import type { VintageWithForms } from "../../../../../../../../server/src/types/vintage"
 import type { Form } from "../../../../../../../../server/src/types/forms"
+import type { VintageWithForms } from "../../../../../../../../server/src/types/vintage"
 import Forms from "./forms"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
 type VintageData = Omit<VintageWithForms, "forms"> & { forms: FormListItem[] }
 
 export default function Vintage() {
-  const { campaignId, vintageId } = useParams();
-  const [vintage, setVintage] = useState<VintageData>();
-  const queryClient = useQueryClient();
+  const { campaignId, vintageId } = useParams()
+  const [vintage, setVintage] = useState<VintageData>()
+  const queryClient = useQueryClient()
 
   const { isError, isLoading } = useQuery({
     queryKey: ["campaigns", campaignId, "vintages", vintageId],
@@ -27,7 +27,7 @@ export default function Vintage() {
       setVintage(_vintage)
       return ""
     },
-  });
+  })
 
   return (
     <Container fluid>
@@ -55,7 +55,7 @@ export default function Vintage() {
               </Text>
               <VintageFormComponent
                 afterSubmit={() => {
-                  queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] });
+                  queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
                 }}
                 v={vintage}
               />
@@ -76,5 +76,5 @@ export default function Vintage() {
         </>
       )}
     </Container>
-  );
+  )
 }

@@ -119,11 +119,11 @@ router.route(`${prefix}/:campaignId`)
   })
 
 const changeStream = db.collection(collection).watch(
-  [{ $match: { operationType: 'delete' } }]
+  [{ $match: { operationType: "delete" } }]
 )
-changeStream.on('change', next => {
-  if (next.operationType !== 'delete') return;
-  vintagesAuditedCollection.deleteMany({ campaignId: next.documentKey._id });
+changeStream.on("change", next => {
+  if (next.operationType !== "delete") return
+  vintagesAuditedCollection.deleteMany({ campaignId: next.documentKey._id })
 })
 
 router.use(vintagesRoutes)

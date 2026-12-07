@@ -12,12 +12,20 @@ export interface VintageForm {
 
 type AffiliationType = "invitationCode+email" | "email"
 
+export interface InvitationCode {
+  value: string
+  role: "reader" | "respondent" | "validator"
+  closedAt: Date | null
+  closedBy: string | null
+}
+
 export interface Vintage {
   _id: ObjectId
   affiliationType?: AffiliationType
   campaignId: ObjectId
   campaignName?: string
   closesAt?: Date
+  codes?: InvitationCode[]
   description?: string
   forms: VintageForm[]
   modifiedAt: Date
@@ -31,8 +39,8 @@ export interface Vintage {
   status: VintageStatus
 }
 
-export type VintageNew = Omit<Vintage, '_id' | 'forms' | 'numberOfSpaces' | 'modifiedBy' | 'modifiedAt' | 'spaces'>
+export type VintageNew = Omit<Vintage, "_id" | "forms" | "numberOfSpaces" | "modifiedBy" | "modifiedAt" | "spaces">
 
-export type VintageLight = Omit<Vintage, 'campaignId' | 'campaignName' | 'spaces'>
+export type VintageLight = Omit<Vintage, "campaignId" | "campaignName" | "spaces">
 
-export type VintageWithForms = Omit<Vintage, 'forms'> & { forms: (Form & { order: number })[] }
+export type VintageWithForms = Omit<Vintage, "forms"> & { forms: (Form & { order: number })[] }

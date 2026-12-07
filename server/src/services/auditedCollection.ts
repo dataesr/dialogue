@@ -19,7 +19,7 @@ function diff(before: Document = {}, after: Document = {}) {
   return changes
 }
 
-export function auditedCollection(name: string) {
+export function auditedCollection(name: string, options?: { throwErrors?: boolean }) {
   const audit = db.collection("audit_logs")
   const auditError = db.collection("errors_logs")
   const collection = db.collection(name)
@@ -45,10 +45,16 @@ export function auditedCollection(name: string) {
       })
       return result
     } catch (error) {
+      if (options?.throwErrors) throw error
       await auditError.insertOne({ error })
     } finally {
       await session.endSession()
     }
+  }
+
+  function handleError(error: unknown) {
+    if (options?.throwErrors) throw error
+    console.error(error)
   }
 
   return {
@@ -59,7 +65,7 @@ export function auditedCollection(name: string) {
         const res = await collection.insertOne(toInsert, { session }) // insert dans la collection cible
         await audit.insertOne(entry("create", res.insertedId, diff({}, toInsert), userId ?? "system"), { session }) // insert dans la collection d'audit
         return res
-      }).catch(console.error),
+      }).catch(handleError),
 
     updateOne: (filter: Filter<Document>, update: UpdateFilter<Document>) =>
       withTransaction(async (session) => {
@@ -67,7 +73,7 @@ export function auditedCollection(name: string) {
         if (!before) return null
         const { userId } = getContext()
         // Ajout des infos de mise à jour
-        await collection.updateOne({ _id: before._id }, { ...update, $set: { ...update.$set, updatedAt: new Date(), updatedBy: userId } }, { session })
+        await collection.updateOne({ ...filter, _id: before._id }, { ...update, $set: { ...update.$set, updatedAt: new Date(), updatedBy: userId } }, { session })
         const after = await collection.findOne({ _id: before._id }, { session })
         // audit des changements
         const changes = diff(before, after ?? {})
@@ -75,7 +81,7 @@ export function auditedCollection(name: string) {
           await audit.insertOne(entry("update", before._id, changes, userId ?? "system"), { session })
         }
         return after
-      }).catch(console.error),
+      }).catch(handleError),
 
     deleteOne: (filter: Filter<Document>) =>
       withTransaction(async (session) => {

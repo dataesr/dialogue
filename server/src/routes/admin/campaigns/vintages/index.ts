@@ -1,55 +1,66 @@
 import { Router } from "express"
-import { ObjectId } from "mongodb"
+import { MongoServerError, ObjectId } from "mongodb"
 
 import { auditedCollection as audit } from "../../../../services/auditedCollection.ts"
 import { db } from "../../../../services/mongo.ts"
 import type { Vintage, VintageForm, VintageNew } from "../../../../types/vintage.ts"
+import { generateInvitationCodes } from "../../../../utils/invitation-code.ts"
 import stagesRoutes from "./spaces/index.ts"
 
 const router = Router()
 const collection = "vintages"
 const prefix = `/admin/campaigns/:campaignId/${collection}`
 const auditedCollection = audit(collection)
+const strictAuditedCollection = audit(collection, { throwErrors: true })
 const spacesCollection = "spaces"
 const spacesAuditedCollection = audit(spacesCollection)
 
+// creation d'un index pour gérer d'éventuel code identiques à la création
+await db.collection(collection).createIndex({ "codes.value": 1 }, { unique: true, partialFilterExpression: { "codes.value": { $type: "string" } } })
+const codeExists = async (value: string) => Boolean(await db.collection(collection).findOne({ "codes.value": value }, { projection: { _id: 1 } }))
+const isDuplicateCode = (error: unknown) => error instanceof MongoServerError && error.code === 11000 && Boolean(error.keyPattern?.["codes.value"]) // se bas esur l'index créé au dessus (grace à "unique")
+
 // /admin/campaigns/:campaignId/vintages
-router.route(prefix)
+router
+  .route(prefix)
   .get(async (req, res) => {
     const campaignId = new ObjectId(req.params.campaignId)
-    const response = await db.collection(collection).aggregate([
-      { $match: { campaignId } },
-      {
-        $project: {
-          modifiedAt: 0,
-          modifiedBy: 0,
-        }
-      },
-      {
-        $lookup: {
-          from: "spaces",
-          localField: "_id",
-          foreignField: "vintageId",
-          as: "spaces",
-        }
-      },
-      {
-        $project: {
-          _id: 1,
-          affiliationType: 1,
-          campaignId: 1,
-          closesAt: 1,
-          description: 1,
-          name: 1,
-          numberOfSpaces: { $size: "$spaces" },
-          opensAt: 1,
-          publishedAt: 1,
-          shortDescription: 1,
-          spaces: 1,
-          status: 1,
-        }
-      }
-    ]).toArray()
+    const response = await db
+      .collection(collection)
+      .aggregate([
+        { $match: { campaignId } },
+        {
+          $project: {
+            modifiedAt: 0,
+            modifiedBy: 0,
+          },
+        },
+        {
+          $lookup: {
+            from: "spaces",
+            localField: "_id",
+            foreignField: "vintageId",
+            as: "spaces",
+          },
+        },
+        {
+          $project: {
+            _id: 1,
+            affiliationType: 1,
+            campaignId: 1,
+            closesAt: 1,
+            description: 1,
+            name: 1,
+            numberOfSpaces: { $size: "$spaces" },
+            opensAt: 1,
+            publishedAt: 1,
+            shortDescription: 1,
+            spaces: 1,
+            status: 1,
+          },
+        },
+      ])
+      .toArray()
     res.json(response)
   })
   .post(async (req, res) => {
@@ -61,16 +72,26 @@ router.route(prefix)
     }
     if (req.body?.closesAt) vintage.closesAt = req.body.closesAt
     if (req.body?.opensAt) vintage.opensAt = req.body.opensAt
-    const errors: { name?: string, status?: string } = {}
+    const errors: { name?: string; status?: string } = {}
     if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters"
     if (Object.keys(errors).length > 0) return res.status(304).json({ message: Object.values(errors).join("\n") })
-    const response = await auditedCollection.insertOne(vintage)
+    let response
+    while (true) {
+      vintage.codes = await generateInvitationCodes(codeExists)
+      try {
+        response = await strictAuditedCollection.insertOne(vintage)
+        break
+      } catch (error) {
+        if (!isDuplicateCode(error)) throw error
+      }
+    }
     res.status(201).json({
       message: `Vintage ${vintage.name} added. id: ${response?.insertedId}`,
     })
   })
 
-router.route(`${prefix}/:vintageId`)
+router
+  .route(`${prefix}/:vintageId`)
   .get(async (req, res) => {
     const _id = new ObjectId(req.params.vintageId)
     const response = await db
@@ -92,25 +113,28 @@ router.route(`${prefix}/:vintageId`)
             localField: "_id",
             foreignField: "vintageId",
             as: "spaces",
-            pipeline: [{
-              $lookup: {
-                from: "structures",
-                localField: "structureId",
-                foreignField: "paysageId",
-                as: "structures",
-              }
-            }, {
-              $project: {
-                _id: 1,
-                closedAt: 1,
-                modifiedAt: 1,
-                modifiedBy: 1,
-                structureId: 1,
-                structure: { $first: "$structures" },
-                type: 1,
-                vintageId: 1,
-              }
-            }]
+            pipeline: [
+              {
+                $lookup: {
+                  from: "structures",
+                  localField: "structureId",
+                  foreignField: "paysageId",
+                  as: "structures",
+                },
+              },
+              {
+                $project: {
+                  _id: 1,
+                  closedAt: 1,
+                  modifiedAt: 1,
+                  modifiedBy: 1,
+                  structureId: 1,
+                  structure: { $first: "$structures" },
+                  type: 1,
+                  vintageId: 1,
+                },
+              },
+            ],
           },
         },
         {
@@ -143,6 +167,7 @@ router.route(`${prefix}/:vintageId`)
           $project: {
             _id: 1,
             campaign: { $first: "$campaigns" },
+            codes: 1,
             closesAt: 1,
             forms: 1,
             modifiedAt: 1,
@@ -157,6 +182,7 @@ router.route(`${prefix}/:vintageId`)
           $project: {
             _id: 1,
             campaignName: "$campaign.name",
+            codes: 1,
             closesAt: 1,
             forms: 1,
             modifiedAt: 1,
@@ -174,8 +200,8 @@ router.route(`${prefix}/:vintageId`)
   })
   .patch(async (req, res) => {
     const _id = new ObjectId(req.params.vintageId)
-    const { _id: _, ...vintage }: Vintage = req.body
-    const errors: { name?: string, status?: string } = {}
+    const { _id: _, campaignId: _campaignId, codes: _codes, ...vintage }: Vintage = req.body
+    const errors: { name?: string; status?: string } = {}
     if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters"
     if (Object.keys(errors).length > 0) return res.status(304).json({ message: Object.values(errors).join("\n") })
     const vintageId = new ObjectId(_id)
@@ -188,33 +214,40 @@ router.route(`${prefix}/:vintageId`)
     const _id = new ObjectId(req.params.vintageId)
     const response = await auditedCollection.deleteOne({ _id })
     res.status(200).json({
-      message: `Vintage deleted. Number of vintages deleted: ${response?.deletedCount}`
+      message: `Vintage deleted. Number of vintages deleted: ${response?.deletedCount}`,
     })
   })
 
-const changeStream = db.collection(collection).watch(
-  [{ $match: { operationType: "delete" } }]
-)
-changeStream.on("change", next => {
+router.route(`${prefix}/:vintageId/codes/:code/close`).patch(async (req, res) => {
+  const _id = new ObjectId(req.params.vintageId)
+  const campaignId = new ObjectId(req.params.campaignId)
+  const userId = req.user?.id
+  if (!userId) return res.status(401).json({ message: "Authentication required" })
+  const response = await strictAuditedCollection.updateOne({ _id, campaignId, codes: { $elemMatch: { value: req.params.code, closedAt: null } } }, { $set: { "codes.$.closedAt": new Date(), "codes.$.closedBy": userId } })
+  if (!response) return res.status(404).json({ message: "Open invitation code not found" })
+  res.status(200).json({ message: "Invitation code closed" })
+})
+
+const changeStream = db.collection(collection).watch([{ $match: { operationType: "delete" } }])
+changeStream.on("change", (next) => {
   if (next.operationType !== "delete") return
   spacesAuditedCollection.deleteMany({ vintageId: next.documentKey._id })
 })
 
-router.route(`${prefix}/:vintageId/forms`)
-  .patch(async (req, res) => {
-    const _id = new ObjectId(req.params.vintageId)
-    const { formId } = req.body
-    const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } })
-    if (!vintage) return res.status(404).json({ message: `No vintage found with id ${_id}` })
+router.route(`${prefix}/:vintageId/forms`).patch(async (req, res) => {
+  const _id = new ObjectId(req.params.vintageId)
+  const { formId } = req.body
+  const vintage = await db.collection(collection).findOne({ _id }, { projection: { forms: 1 } })
+  if (!vintage) return res.status(404).json({ message: `No vintage found with id ${_id}` })
 
-    const forms: VintageForm[] = vintage.forms ?? []
-    const id = new ObjectId(formId)
-    if (forms.some((form) => form.id.equals(id))) return res.status(200).json({ message: "Form already linked" })
+  const forms: VintageForm[] = vintage.forms ?? []
+  const id = new ObjectId(formId)
+  if (forms.some((form) => form.id.equals(id))) return res.status(200).json({ message: "Form already linked" })
 
-    const order = forms.length ? Math.max(...forms.map((f) => f.order)) + 1 : 0
-    await auditedCollection.updateOne({ _id }, { $set: { forms: [...forms, { id, order }] } })
-    res.status(200).json({ message: "Form linked" })
-  })
+  const order = forms.length ? Math.max(...forms.map((f) => f.order)) + 1 : 0
+  await auditedCollection.updateOne({ _id }, { $set: { forms: [...forms, { id, order }] } })
+  res.status(200).json({ message: "Form linked" })
+})
 
 router
   .route(`${prefix}/:vintageId/forms/order`)

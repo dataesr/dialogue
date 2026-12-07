@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, Col, Container, Row, Select, SelectOption, TextInput } from "@dataesr/dsfr-plus"
+import { Alert, Button, ButtonGroup, Container, Row, Col, Select, SelectOption, TextInput } from "@dataesr/dsfr-plus"
 import { useState } from "react"
 import { useNavigate } from "react-router"
 import { useParams } from "react-router-dom"
@@ -22,7 +22,6 @@ const VINTAGE_STATUS_DISABLED = {
 }
 
 type VintageForm = Omit<VintageNew, "campaignId" | "closesAt" | "opensAt"> & {
-  campaignId: string
   closesAt: string
   opensAt: string
 }
@@ -30,10 +29,20 @@ type VintageForm = Omit<VintageNew, "campaignId" | "closesAt" | "opensAt"> & {
 export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit?: () => void; v?: Omit<Vintage, "forms"> }) {
   const navigate = useNavigate()
   const { campaignId } = useParams()
-  const defaultVintage: VintageForm = { campaignId: campaignId ?? "", closesAt: new Date().toISOString().slice(0, 16), name: "", opensAt: new Date().toISOString().slice(0, 16), status: "draft" }
+  const defaultVintage: VintageForm = { closesAt: new Date().toISOString().slice(0, 16), name: "", opensAt: new Date().toISOString().slice(0, 16), status: "draft" }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
-  const [vintage, setVintage] = useState<VintageForm>(v ?? defaultVintage)
+  const [submitError, setSubmitError] = useState(false)
+  const [vintage, setVintage] = useState<VintageForm>(
+    v
+      ? {
+          closesAt: v.closesAt?.toString() ?? defaultVintage.closesAt,
+          name: v.name,
+          opensAt: v.opensAt?.toString() ?? defaultVintage.opensAt,
+          status: v.status,
+        }
+      : defaultVintage,
+  )
 
   const resetForm = () => {
     if (!v) setVintage(defaultVintage)
@@ -52,13 +61,21 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
       setShowErrors(true)
       return
     }
-    await fetch(`/api/admin/campaigns/${campaignId}/vintages${v ? "/" + v._id : ""}`, {
-      body: JSON.stringify(vintage),
-      headers: {
-        "Content-Type": "application/json",
-      },
-      method: v ? "PATCH" : "POST",
-    })
+    setSubmitError(false)
+    try {
+      const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages${v ? "/" + v._id : ""}`, {
+        body: JSON.stringify(vintage),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        method: v ? "PATCH" : "POST",
+      })
+      if (!response.ok) throw new Error(`Erreur ${response.status}`)
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement du millésime", error)
+      setSubmitError(true)
+      return
+    }
     resetForm()
     afterSubmit()
   }
@@ -78,6 +95,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
 
   return (
     <Container fluid>
+      {submitError && <Alert description="Impossible d'enregistrer le millésime." variant="error" />}
       <form onSubmit={handleSubmit}>
         <Row gutters verticalAlign="bottom">
           <Col xs={12} md={12}>

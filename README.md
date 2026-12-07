@@ -91,6 +91,8 @@ Espace = millésime x établissement x type d'espace
 
 Chaque rôle peut voir la liste des campagnes en cours, en test ou passées des espaces auxquels il est rattaché. Un utilisateur peut se créer un compte sur Dialogue, donc avec l'espace lié. Un même utilisateur peut avoir accès à plusieurs espaces de plusieurs millésimes. Dans ce cas, sa page d'accueil liste les espaces des millésimes des différentes campagnes auxquels il appartient / a accès.
 
+À la création d'un millésime, un code d'invitation unique est généré pour chacun des rôles lecteur, répondant et valideur. Les codes peuvent être fermés depuis l'administration du millésime ; la date et l'identifiant de l'utilisateur ayant effectué la fermeture sont conservés. Un index unique MongoDB sur `vintages.codes.value` garantit l'unicité des codes
+
 Un même établissement peut exister au sein d'espaces différents dans un millésime. Avec donc des types différents.
 
 Un code d'invitation peut être saisi dans l'UI de réponse de Dialogue.

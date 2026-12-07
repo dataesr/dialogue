@@ -6,9 +6,10 @@ import { useParams } from "react-router-dom"
 import VintageFormComponent from "../form"
 import Spaces from "./spaces"
 
-import type { Form } from "../../../../../../../../server/src/types/forms"
 import type { VintageWithForms } from "../../../../../../../../server/src/types/vintage"
+import type { Form } from "../../../../../../../../server/src/types/forms"
 import Forms from "./forms"
+import InvitationCodes from "./invitation-codes"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
 type VintageData = Omit<VintageWithForms, "forms"> & { forms: FormListItem[] }
@@ -65,6 +66,13 @@ export default function Vintage() {
           <Row className="fr-my-5w">
             <Col xs={12} md={12}>
               <Forms forms={vintage?.forms ?? []} />
+            </Col>
+          </Row>
+
+          <Row className="fr-my-5w">
+            <Col xs={12} md={12}>
+              <Title as="h2">Codes d'invitation</Title>
+              <InvitationCodes codes={vintage?.codes ?? []} />
             </Col>
           </Row>
 

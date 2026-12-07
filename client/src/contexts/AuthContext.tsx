@@ -1,10 +1,11 @@
-import { createContext, useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { createContext } from "react"
+
+const { VITE_SSO_URL } = import.meta.env
 
 export const AuthContext = createContext(null)
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(undefined)
-
   const decodeAccessToken = (token: string | null): AccessTokenClaims | null => {
     const part = token?.split('.')[1]
     if (!part) return null
@@ -17,28 +18,26 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
-  useEffect(() => {
-    // TODO: refetch frequently
-    const getData = async () => {
-      const response = await fetch("https://compte.dev.dataesr.ovh/api/tokens", {
+  const { data } = useQuery({
+    queryKey: ["me", "tokens"],
+    queryFn: async () => {
+      const response = await fetch(VITE_SSO_URL, {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         method: "POST",
       })
       if (response.ok) {
         const token = await response.json()
-        const _user = decodeAccessToken(token.accessToken)
-        setUser(_user)
+        return { accessToken: token.accessToken, user: decodeAccessToken(token.accessToken) }
       } else {
-        setUser(undefined)
+        return { accessToken: undefined, user: undefined }
       }
-
-    }
-    getData()
-  }, [])
+    },
+    refetchInterval: 9 * 60 * 1000, // every 9 minutes
+  })
 
   return (
-    <AuthContext.Provider value={user}>
+    <AuthContext.Provider value={data}>
       {children}
     </AuthContext.Provider>
   )

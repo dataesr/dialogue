@@ -8,7 +8,7 @@ const { VITE_MINISTER_NAME, VITE_VERSION } = import.meta.env
 
 export default function Layout() {
   const { pathname } = useLocation()
-  const user = useContext(AuthContext)
+  const { user } = useContext(AuthContext)
 
   return (
     <>

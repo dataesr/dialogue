@@ -12,27 +12,27 @@ import Structures from "./pages/admin/structures/index.tsx"
 import Users from "./pages/admin/users/index.tsx"
 
 export default function Router() {
-  const user = useContext(AuthContext)
+  const context = useContext(AuthContext)
 
   useEffect(() => {
     const { fetch: originalFetch } = window
-    if (window) {
+    if (window && context && context.accessToken) {
       window.fetch = async (...args: Parameters<typeof originalFetch>) => {
         const [url, config] = args
         const conf = {
           ...config,
           headers: {
             ...(config?.headers ?? {}),
-            "X-API-TOKEN": user?.sub ?? "",
+            "Authorization": `Bearer ${context.accessToken}`,
           }
         }
         return originalFetch(url, conf)
       }
     }
-  }, [user])
+  }, [context])
 
   return (
-    !user
+    (!context || !context.accessToken)
       ? <div>Loading...</div>
       : <Routes>
         <Route element={<Layout />}>

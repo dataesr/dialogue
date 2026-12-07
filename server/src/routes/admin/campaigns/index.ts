@@ -1,4 +1,5 @@
 import { Router } from "express"
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { ObjectId } from "mongodb"
 
 import { auditedCollection as audit } from "../../../services/auditedCollection.ts"
@@ -13,37 +14,109 @@ const auditedCollection = audit(collection)
 const vintagesCollection = "vintages"
 const vintagesAuditedCollection = audit(vintagesCollection)
 
+function userFromClaims(claims: AccessTokenClaims): AuthUser {
+  return {
+    id: claims.sub,
+    email: (claims.email ?? '').toLowerCase(),
+    role: claims.role ?? 'user',
+    access: claims.access ?? [],
+    aud: Array.isArray(claims.aud) ? claims.aud : claims.aud ? [claims.aud] : [],
+    firstName: claims.firstName ?? null,
+    lastName: claims.lastName ?? null,
+  };
+}
+
+function createTokenVerifier(config: TokenVerifierConfig = {}): TokenVerifier {
+  const jwksUrl = config.jwksUrl ?? process.env.SSO_JWKS_URL;
+  if (!jwksUrl) {
+    throw new Error(
+      '[auth] A JWKS URL is required. Pass `jwksUrl` or set SSO_JWKS_URL ' +
+      '(e.g. https://sso.domain.com/api/jwks.json).',
+    );
+  }
+  const issuer = config.issuer ?? process.env.SSO_ISSUER;
+  // `false` opts out on purpose, so `??` (not `||`) — an explicit opt-out must
+  // not fall through to the environment.
+  const audience = config.audience ?? process.env.SSO_AUDIENCE;
+  const jwks = createRemoteJWKSet(new URL(jwksUrl));
+
+  return {
+    async verify(token) {
+      try {
+        // `jose` fait échouer la vérification quand `aud` ne contient aucune des
+        // valeurs attendues — y compris quand le claim est absent. Un jeton
+        // frappé depuis un hostname hors catalogue (`aud` vide) ne passe donc
+        // pas, ce qui est le comportement voulu.
+        const { payload } = await jwtVerify(token, jwks, {
+          algorithms: ['RS256'],
+          ...(issuer ? { issuer } : {}),
+          ...(audience ? { audience } : {}),
+        });
+
+        // `jose` ne connaît que les claims standards ; les nôtres arrivent en
+        // `unknown`. On n'assouplit le type que sur ceux-là, pas sur tout le
+        // payload — la vérification garde son mordant là où elle compte.
+        const claims = payload as typeof payload & Partial<AccessTokenClaims>;
+
+        // Signature vérifiée ne veut pas dire jeton complet : sans `sub` ni
+        // `email`, il n'y a pas d'utilisateur à former.
+        if (!claims.sub || typeof claims.email !== 'string') return null;
+
+        // La mise en forme appartient au contrat, pas à l'adaptateur : la
+        // refaire ici, c'est se condamner à ce que les deux versions divergent
+        // (casse de l'email, `aud` scalaire ou tableau…).
+        return userFromClaims({ ...claims, sub: claims.sub, email: claims.email });
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
 // /admin/campaigns
 router.route(prefix)
-  .get(async (_req, res) => {
-    const response = await db.collection(collection).aggregate([
-      { $match: {} },
-      {
-        $project: {
-          modifiedAt: 0,
-          modifiedBy: 0,
-        }
-      },
-      {
-        $lookup: {
-          from: "vintages",
-          localField: "_id",
-          foreignField: "campaignId",
-          as: "vintages",
-        }
-      },
-      {
-        $project: {
-          _id: 1,
-          name: 1,
-          numberOfVintages: { $size: "$vintages" },
-          shortName: 1,
-          tagline: 1,
-          validation: 1,
-        }
+  .get(async (req, res) => {
+    const auth = req.headers.authorization
+    if (!auth?.startsWith("Bearer ")) {
+      res.status(401).json({ message: "Invalid \"Authorization\" header" })
+    } else {
+      const token = auth.slice(7)
+      if (!token) return null
+      const verifier = createTokenVerifier({ audience: "dialogue" })
+      const verified = await verifier.verify(token)
+      if (!verified.aud.includes("dialogue")) {
+        res.status(401).json({ message: "This app is not one of your audiences." })
+      } else {
+        const response = await db.collection(collection).aggregate([
+          { $match: {} },
+          {
+            $project: {
+              modifiedAt: 0,
+              modifiedBy: 0,
+            }
+          },
+          {
+            $lookup: {
+              from: "vintages",
+              localField: "_id",
+              foreignField: "campaignId",
+              as: "vintages",
+            }
+          },
+          {
+            $project: {
+              _id: 1,
+              name: 1,
+              numberOfVintages: { $size: "$vintages" },
+              shortName: 1,
+              tagline: 1,
+              validation: 1,
+            }
+          }
+        ]).toArray()
+        res.json(response)
       }
-    ]).toArray()
-    res.json(response)
+    }
   })
   .post(async (req, res) => {
     const campaign: CampaignNew = {

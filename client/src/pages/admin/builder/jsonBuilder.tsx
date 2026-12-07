@@ -1,5 +1,4 @@
-const surveyJson = {
-    
+const surveyJson = {    
   "elements": [
         { 
           "type": "text",

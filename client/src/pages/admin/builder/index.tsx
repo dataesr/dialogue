@@ -1,7 +1,6 @@
 import { Title } from "@dataesr/dsfr-plus"
 
 import Forms from "./forms"
-
 import "survey-core/survey-core.css"
 
 export default function Builder() {

@@ -14,17 +14,16 @@ import Users from "./pages/admin/users/index.tsx"
 export default function Router() {
   const user = useContext(AuthContext)
 
-  // TODO: does not work anymore because of (?) the useEffect
   useEffect(() => {
     const { fetch: originalFetch } = window
-    if(window) {
+    if (window) {
       window.fetch = async (...args: Parameters<typeof originalFetch>) => {
         const [url, config] = args
         const conf = {
           ...config,
           headers: {
             ...(config?.headers ?? {}),
-            "X-API-TOKEN": user ?? "",
+            "X-API-TOKEN": user?.sub ?? "",
           }
         }
         return originalFetch(url, conf)
@@ -33,16 +32,18 @@ export default function Router() {
   }, [user])
 
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Campaigns />} />
-        <Route path="/campagnes/:campaignId" element={<Campaign />} />
-        <Route path="/campagnes/:campaignId/millesimes/:vintageId" element={<Vintage />} />
-        <Route path="/etablissements" element={<Structures />} />
-        <Route path="/formulaire" element={<Builder />} />
-        <Route path="/logs" element={<Logs />} />
-        <Route path="/utilisateurs" element={<Users />} />
-      </Route>
-    </Routes>
+    !user
+      ? <div>Loading...</div>
+      : <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Campaigns />} />
+          <Route path="/campagnes/:campaignId" element={<Campaign />} />
+          <Route path="/campagnes/:campaignId/millesimes/:vintageId" element={<Vintage />} />
+          <Route path="/etablissements" element={<Structures />} />
+          <Route path="/formulaire" element={<Builder />} />
+          <Route path="/logs" element={<Logs />} />
+          <Route path="/utilisateurs" element={<Users />} />
+        </Route>
+      </Routes>
   )
 }

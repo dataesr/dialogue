@@ -13,7 +13,7 @@ const perPage = 1000
 router
   .route(prefix)
   .get(async (_req, res) => {
-    const response = await db.collection(collection).find({}, { limit: 100 }).toArray()
+    const response = await db.collection(collection).find({}).toArray()
     const structures = response.map((structure) => ({
       ...structure,
       searchableText: `${structure.pa} ${structure.name} ${structure.shortName}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),

@@ -66,16 +66,18 @@ function createTokenVerifier(config: TokenVerifierConfig = {}): TokenVerifier {
 
 router.use(async (req, res, next) => {
   const authorization = req?.headers?.authorization
+  console.log("authorization", authorization)
   if (!authorization) return res.status(403).json({ error: "No credentials sent!" })
   if (!authorization.startsWith("Bearer ")) return res.status(401).json({ error: "Invalid credentials send!" })
   const token = authorization.slice(7)
+  console.log("token", token)
   if (!token) return res.status(401).json({ error: "Invalid credentials send!" })
   const verifier = createTokenVerifier({ audience: "dialogue" })
   const verified = await verifier.verify(token)
-  if (!verified.aud.includes("dialogue")) return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
+  console.log("verified", verified)
+  if (!verified?.aud?.includes("dialogue")) return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
   next()
 })
-
 
 router.use(adminRoutes)
 export default router

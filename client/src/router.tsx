@@ -1,15 +1,17 @@
 import { useContext, useEffect } from "react"
 import { Route, Routes } from "react-router-dom"
 
+import Loader from "./components/loader"
 import { AuthContext } from "./contexts/AuthContext.tsx"
-import Layout from "./layout/index.tsx"
-import Logs from "./pages/admin/audit-logs/index.tsx"
-import Builder from "./pages/admin/builder/index.tsx"
-import Campaign from "./pages/admin/campaigns/[id]/index.tsx"
+import Layout from "./layout"
+import Login from "./pages/admin/login"
+import Logs from "./pages/admin/audit-logs"
+import Builder from "./pages/admin/builder"
+import Campaigns from "./pages/admin/campaigns"
+import Campaign from "./pages/admin/campaigns/[id]"
 import Vintage from "./pages/admin/campaigns/[id]/vintages/[id]"
-import Campaigns from "./pages/admin/campaigns/index.tsx"
-import Structures from "./pages/admin/structures/index.tsx"
-import Users from "./pages/admin/users/index.tsx"
+import Structures from "./pages/admin/structures"
+import Users from "./pages/admin/users"
 
 export default function Router() {
   const context = useContext(AuthContext)
@@ -32,8 +34,8 @@ export default function Router() {
   }, [context])
 
   return (
-    (!context || !context.accessToken)
-      ? <div>Loading...</div>
+    !context
+      ? <Loader />
       : <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Campaigns />} />
@@ -41,6 +43,7 @@ export default function Router() {
           <Route path="/campagnes/:campaignId/millesimes/:vintageId" element={<Vintage />} />
           <Route path="/etablissements" element={<Structures />} />
           <Route path="/formulaire" element={<Builder />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/logs" element={<Logs />} />
           <Route path="/utilisateurs" element={<Users />} />
         </Route>

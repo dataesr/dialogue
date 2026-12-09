@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Form } from "../../../../../../../../../server/src/types/forms"
+import Loader from "../../../../../../../components/loader"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
 
@@ -64,7 +65,7 @@ export default function LinkForm() {
                 <Col>
                   {linkError && <Alert description="Erreur lors de la liaison du formulaire" variant="error" />}
                   {isError && <Alert description="Erreur au chargement des formulaires" variant="error" />}
-                  {!isError && isLoading && <Text>Chargement des formulaires...</Text>}
+                  {!isError && isLoading && <><Text>Chargement des formulaires</Text><Loader /></>}
                   {!isError && !isLoading && filteredForms.length === 0 && (
                     <Text>
                       <i>Aucun résultat</i>

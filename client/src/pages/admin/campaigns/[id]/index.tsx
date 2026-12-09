@@ -10,6 +10,7 @@ import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Campaign, CampaignValidation } from "../../../../../../server/src/types/campaign"
+import Loader from "../../../../components/loader"
 import CampaignForm from "../form"
 import Vintages from "./vintages"
 
@@ -36,7 +37,7 @@ export default function Campaign() {
   return (
     <>
       {isError && <Alert description="Erreur au chargement de la campagne" variant="error" />}
-      {!isError && isLoading && <Text>Chargement de la campagne...</Text>}
+      {!isError && isLoading && <><Text>Chargement de la campagne</Text><Loader /></>}
       {!isError && !isLoading && (
         <>
           <Breadcrumb>

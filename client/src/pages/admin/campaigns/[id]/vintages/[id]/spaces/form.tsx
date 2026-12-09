@@ -11,8 +11,9 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import SearchableSelect from "../../../../../../../components/select"
 import type { Space, SpaceNew, SpaceType } from "../../../../../../../../../server/src/types/space"
+import Loader from "../../../../../../../components/loader"
+import SearchableSelect from "../../../../../../../components/select"
 
 const SPACE_TYPE = [
   { key: "reponse", label: "Répondant" },
@@ -76,7 +77,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
   return (
     <>
       {isError && <Alert description="Erreur au chargement des espaces" variant="error" />}
-      {!isError && isLoading && <Text>Chargement des espaces...</Text>}
+      {!isError && isLoading && <><Text>Chargement des espaces</Text><Loader /></>}
       {!isError && !isLoading && (
         <form onSubmit={handleSubmit}>
           {!s && <Select

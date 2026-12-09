@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
 import type { CampaignLight, CampaignValidation } from "../../../../../server/src/types/campaign"
+import Loader from "../../../components/loader"
 import CampaignForm from "./form"
 
 const CAMPAIGN_VALIDATIONS = [
@@ -61,7 +62,7 @@ export default function Campaigns() {
         Nouvelle campagne
       </Button>
       {isError && <Alert description="Erreur au chargement des campagnes" variant="error" />}
-      {!isError && isLoading && <Text>Chargement des campagnes...</Text>}
+      {!isError && isLoading && <><Text>Chargement des campagnes</Text><Loader /></>}
       {!isError && !isLoading && (
         <div className="fr-table" id="table-0-component">
           <div className="fr-table__wrapper">

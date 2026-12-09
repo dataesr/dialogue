@@ -3,13 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import VintageFormComponent from "../form"
-import Spaces from "./spaces"
-
-import type { VintageWithForms } from "../../../../../../../../server/src/types/vintage"
 import type { Form } from "../../../../../../../../server/src/types/forms"
+import type { VintageWithForms } from "../../../../../../../../server/src/types/vintage"
+import Loader from "../../../../../../components/loader"
+import VintageFormComponent from "../form"
 import Forms from "./forms"
 import InvitationCodes from "./invitation-codes"
+import Spaces from "./spaces"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
 type VintageData = Omit<VintageWithForms, "forms"> & { forms: FormListItem[] }
@@ -33,7 +33,7 @@ export default function Vintage() {
   return (
     <Container fluid>
       {isError && <Alert description="Erreur au chargement du millésime" variant="error" />}
-      {!isError && isLoading && <Text>Chargement du millésime...</Text>}
+      {!isError && isLoading && <><Text>Chargement du millésime</Text><Loader /></>}
       {!isError && !isLoading && (
         <>
           <Row>

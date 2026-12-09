@@ -7,6 +7,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 
 import type { Structure } from "../../../../../server/src/types/structure"
+import Loader from "../../../components/loader"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
 
@@ -24,7 +25,7 @@ export default function Structures() {
     <>
       <Title className="fr-my-3w">Etablissements</Title>
       {isError && <Alert description="Erreur au chargement des établissements" variant="error" />}
-      {!isError && isLoading && <Text>Chargement des établissements...</Text>}
+      {!isError && isLoading && <><Text>Chargement des établissements</Text><Loader /></>}
       {!isError && !isLoading && (
         <div className="fr-table" id="table-0-component">
           <div className="fr-table__wrapper">

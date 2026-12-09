@@ -1,6 +1,6 @@
 import { Button, Col, Container, FastAccess, Footer, Header, Link, Logo, Nav, Row, Service, Skiplinks } from "@dataesr/dsfr-plus"
 import { useContext } from "react"
-import { Outlet, useLocation } from "react-router-dom"
+import { Navigate, Outlet, useLocation } from "react-router-dom"
 
 import { AuthContext } from "../contexts/AuthContext"
 
@@ -8,7 +8,9 @@ const { VITE_MINISTER_NAME, VITE_VERSION } = import.meta.env
 
 export default function Layout() {
   const { pathname } = useLocation()
-  const { user } = useContext(AuthContext)
+  const { accessToken, user } = useContext(AuthContext)
+
+  if (pathname !== "/login" && !accessToken) return <Navigate to="/login" />
 
   return (
     <>

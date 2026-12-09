@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
 import type { User, UserNew } from "../../../../../server/src/types/user"
+import Loader from "../../../components/loader"
 
 export default function Users() {
   const [isOpen, setIsOpen] = useState<boolean>(false)
@@ -94,7 +95,9 @@ export default function Users() {
           )}
           {isLoading && (
             <tr>
-              <td>Loading...</td>
+              <td>
+                <Loader />
+              </td>
             </tr>
           )}
           {!isLoading &&

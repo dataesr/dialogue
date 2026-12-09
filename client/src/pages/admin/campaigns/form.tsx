@@ -6,7 +6,7 @@ import {
   TextInput,
 } from "@dataesr/dsfr-plus"
 import { useState } from "react"
-import { useNavigate } from "react-router"
+import { redirect } from "react-router"
 
 import type { Campaign, CampaignNew, CampaignValidation } from "../../../../../server/src/types/campaign"
 
@@ -27,7 +27,6 @@ export default function CampaignForm({ afterSubmit = () => { }, c }: { afterSubm
   const [campaign, setCampaign] = useState<CampaignForm>(c ?? defaultCampaign)
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
-  const navigate = useNavigate()
 
   const resetForm = () => {
     if (!c) setCampaign(defaultCampaign)
@@ -69,7 +68,7 @@ export default function CampaignForm({ afterSubmit = () => { }, c }: { afterSubm
       },
       method: "DELETE",
     })
-    navigate("/")
+    redirect("/")
     afterSubmit()
   }
 

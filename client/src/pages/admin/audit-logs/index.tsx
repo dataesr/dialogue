@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
 import type { Log } from "../../../../../server/src/types/logs"
+import Loader from "../../../components/loader"
 
 type SortField = "timestamp" | "user" | "action" | "collection"
 type SortOrder = "asc" | "desc"
@@ -81,7 +82,7 @@ export default function Logs() {
     <>
       <Title className="fr-my-3w">Logs</Title>
       {isError && <Alert description="Erreur au chargement des logs" variant="error" />}
-      {!isError && isLoading && <Text>Chargement des logs...</Text>}
+      {!isError && isLoading && <><Text>Chargement des logs</Text><Loader /></>}
       {!isError && !isLoading && (
         <Container fluid>
           <Row gutters>

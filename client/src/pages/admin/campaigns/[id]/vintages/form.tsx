@@ -1,6 +1,6 @@
-import { Alert, Button, ButtonGroup, Container, Row, Col, Select, SelectOption, TextInput } from "@dataesr/dsfr-plus"
+import { Alert, Button, ButtonGroup, Col, Container, Row, Select, SelectOption, TextInput } from "@dataesr/dsfr-plus"
 import { useState } from "react"
-import { useNavigate } from "react-router"
+import { redirect } from "react-router"
 import { useParams } from "react-router-dom"
 
 import type { Vintage, VintageNew, VintageStatus } from "../../../../../../../server/src/types/vintage"
@@ -27,7 +27,6 @@ type VintageForm = Omit<VintageNew, "campaignId" | "closesAt" | "opensAt"> & {
 }
 
 export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit?: () => void; v?: Omit<Vintage, "forms"> }) {
-  const navigate = useNavigate()
   const { campaignId } = useParams()
   const defaultVintage: VintageForm = { closesAt: new Date().toISOString().slice(0, 16), name: "", opensAt: new Date().toISOString().slice(0, 16), status: "draft" }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
@@ -89,7 +88,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
       },
       method: "DELETE",
     })
-    navigate(`/campaigns/${campaignId}`)
+    redirect(`/campaigns/${campaignId}`)
     afterSubmit()
   }
 

@@ -13,12 +13,12 @@ function getNewCode(longueur = 8) {
 
 async function generateInvitationCodes(exists: (value: string) => Promise<boolean>): Promise<InvitationCode[]> {
   const codes: InvitationCode[] = []
-  for (const role of ["reader", "respondent", "validator"] as const) {
+  for (const spaceType of ["respondent", "supervisor1", "supervisor2"] as const) {
     let value: string
     do {
       value = getNewCode()
     } while (codes.some((code) => code.value === value) || (await exists(value)))
-    codes.push({ value, role, closedAt: null, closedBy: null })
+    codes.push({ value, spaceType, closedAt: null, closedBy: null })
   }
   return codes
 }

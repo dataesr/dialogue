@@ -14,7 +14,7 @@ type AffiliationType = "invitationCode+email" | "email"
 
 export interface InvitationCode {
   value: string
-  role: "reader" | "respondent" | "validator"
+  spaceType: "respondent" | "supervisor1" | "supervisor2"
   closedAt: Date | null
   closedBy: string | null
 }

@@ -27,10 +27,31 @@ export const AuthProvider = ({ children }) => {
         method: "POST",
       })
       if (response.ok) {
-        const token = await response.json()
-        return { accessToken: token.accessToken, user: decodeAccessToken(token.accessToken) }
+        const { accessToken } = await response.json()
+        const user = decodeAccessToken(accessToken)
+        const response2 = await fetch(`/api/admin/users?email=${user.email}`, {
+          headers: { "Authorization": `Bearer ${accessToken}` },
+        })
+        const users = await response2.json()
+        let role = "reader"
+        if (user && user.aud.includes("dialogue") && users.length === 0) {
+          role = user?.role === "admin" ? "admin" : role
+          await fetch("/api/admin/users", {
+            body: JSON.stringify({
+              email: user.email,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              role,
+            }),
+            headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+            method: "POST",
+          })
+        } else {
+          role = users?.[0]?.role
+        }
+        return { accessToken, role, user }
       } else {
-        return { accessToken: undefined, user: undefined }
+        return { accessToken: undefined, role: undefined, user: undefined }
       }
     },
     refetchInterval: 9 * 60 * 1000, // every 9 minutes

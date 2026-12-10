@@ -12,8 +12,10 @@ const auditedCollection = audit(collection)
 // /admin/users
 router
   .route(prefix)
-  .get(async (_req, res) => {
-    const response = await db.collection(collection).find().toArray()
+  .get(async (req, res) => {
+    const { email } = req.query ?? {}
+    const filters = email ? { email } : {}
+    const response = await db.collection(collection).find(filters).toArray()
     res.json(response)
   })
   .post(async (req, res) => {

@@ -2,7 +2,14 @@ import type { ObjectId } from "mongodb"
 
 import type { Structure } from "./structure.ts"
 
-export type SpaceType = "reponse" | "supervision_s" | "supervision_v" | "admin"
+type SupervisorType = "supervision_s" | "supervision_v"
+
+interface Supervisor {
+  structureId: string
+  type: SupervisorType
+}
+
+export type SpaceType = "response" | "supervision_s" | "supervision_v" | "admin"
 
 export interface Space {
   _id: ObjectId
@@ -14,6 +21,7 @@ export interface Space {
   modifiedBy: string
   structure: Structure
   structureId: ObjectId
+  supervisors: Supervisor[]
   type: SpaceType
   vintageId: ObjectId
 }

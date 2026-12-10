@@ -21,6 +21,7 @@ router.route(prefix)
     const vintageId = new ObjectId(req.params.vintageId)
     const space: SpaceNew = {
       structureId: req.body.structureId,
+      supervisors: req.body?.supervisors ?? [],
       type: req.body.type,
       vintageId,
     }

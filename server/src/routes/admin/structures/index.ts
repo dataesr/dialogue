@@ -1,6 +1,7 @@
 import { Router } from "express"
 
 import { db } from "../../../services/mongo.ts"
+import type { Structure } from "../../../types/structure.ts"
 
 const { PAYSAGE_API_KEY, PAYSAGE_API_URL } = process.env
 
@@ -14,9 +15,9 @@ router
   .route(prefix)
   .get(async (_req, res) => {
     const response = await db.collection(collection).find({}).toArray()
-    const structures = response.map((structure) => ({
+    const structures: Structure[] = response.map((structure) => ({
       ...structure,
-      searchableText: `${structure.pa} ${structure.name} ${structure.shortName}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
+      searchableText: `${structure.paysageId} ${structure.name} ${structure.shortName}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
     }))
     res.json(structures)
   })

@@ -12,11 +12,12 @@ import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Space, SpaceNew, SpaceType } from "../../../../../../../../../server/src/types/space"
+import type { Structure } from "../../../../../../../../../server/src/types/structure"
 import Loader from "../../../../../../../components/loader"
 import SearchableSelect from "../../../../../../../components/select"
 
 const SPACE_TYPE = [
-  { key: "reponse", label: "Répondant" },
+  { key: "response", label: "Répondant" },
   { key: "supervision_s", label: "Superviseur de niveau 1" },
   { key: "supervision_v", label: "Superviseur de niveau 2" },
   { key: "admin", label: "Administrateur" },
@@ -29,10 +30,10 @@ type SpaceForm = Omit<SpaceNew, 'closedAt' | 'vintageId'> & {
 
 export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?: () => void, s?: Space }) {
   const { campaignId, vintageId } = useParams()
-  const defaultSpace: SpaceForm = { closedAt: new Date().toISOString().slice(0, 16), structureId: "", type: "reponse", vintageId: vintageId ?? "" }
+  const defaultSpace: SpaceForm = { closedAt: new Date().toISOString().slice(0, 16), supervisors: [], structureId: "", type: "response", vintageId: vintageId ?? "" }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
-  const [space, setSpace] = useState<SpaceForm>(s ? s : defaultSpace)
+  const [space, setSpace] = useState<SpaceForm>(s ?? defaultSpace)
   const [structureSearch, setStructureSearch] = useState<string>("")
 
   const resetForm = () => {
@@ -52,9 +53,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
     }
     await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/spaces${s ? "/" + s._id : ""}`, {
       body: JSON.stringify(space),
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       method: s ? "PATCH" : "POST",
     })
     resetForm()
@@ -76,14 +75,14 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
 
   return (
     <>
-      {isError && <Alert description="Erreur au chargement des espaces" variant="error" />}
-      {!isError && isLoading && <><Text>Chargement des espaces</Text><Loader /></>}
+      {isError && <Alert description="Erreur au chargement des structures" variant="error" />}
+      {!isError && isLoading && <><Text>Chargement des structures</Text><Loader /></>}
       {!isError && !isLoading && (
         <form onSubmit={handleSubmit}>
           {!s && <Select
-            aria-label="Type"
+            aria-label="Type d'espace"
             isRequired
-            label="Type"
+            label="Type d'espace"
             message={(showErrors && errors?.type) ? <>{errors.type}</> : null}
             messageType={(showErrors && errors?.type) ? "error" : null}
             onChange={(event) => setSpace({ ...space, type: event as SpaceType })}
@@ -104,7 +103,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
               value={structureSearch}
             />
             <SearchableSelect.Content maxHeight="300px">
-              {structures
+              {(structures as Structure[])
                 .filter((structure) =>
                   structureSearch
                     ? structure.searchableText.includes(structureSearch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())
@@ -119,7 +118,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
                     {structure.name} {structure?.shortName && ` (${structure.shortName})`}
                   </SearchableSelect.Option>
                 ))}
-              {structures
+              {(structures as Structure[])
                 .filter((structure) =>
                   structureSearch
                     ? structure.searchableText.includes(structureSearch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())

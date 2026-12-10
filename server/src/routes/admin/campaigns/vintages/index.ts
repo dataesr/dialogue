@@ -130,6 +130,7 @@ router
                   modifiedBy: 1,
                   structureId: 1,
                   structure: { $first: "$structures" },
+                  supervisors: 1,
                   type: 1,
                   vintageId: 1,
                 },

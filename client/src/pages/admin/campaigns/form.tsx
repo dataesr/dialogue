@@ -50,9 +50,7 @@ export default function CampaignForm({ afterSubmit = () => { }, c }: { afterSubm
     }
     await fetch(`/api/admin/campaigns${c ? "/" + c._id : ""}`, {
       body: JSON.stringify(campaign),
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       method: c ? "PATCH" : "POST",
     })
     resetForm()
@@ -63,9 +61,7 @@ export default function CampaignForm({ afterSubmit = () => { }, c }: { afterSubm
     event.preventDefault()
     if (!c) return
     await fetch(`/api/admin/campaigns/${c._id}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       method: "DELETE",
     })
     redirect("/")
@@ -110,8 +106,8 @@ export default function CampaignForm({ afterSubmit = () => { }, c }: { afterSubm
       >
         {CAMPAIGN_VALIDATIONS.map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
       </Select>
-      <ButtonGroup isInlineFrom="xs" align="right">
-        {c && <Button onClick={handleDelete} color="error">Supprimer</Button>}
+      <ButtonGroup align="right" isInlineFrom="xs">
+        {c && <Button color="error" onClick={handleDelete}>Supprimer</Button>}
         <Button type="submit">Valider</Button>
       </ButtonGroup>
     </form>

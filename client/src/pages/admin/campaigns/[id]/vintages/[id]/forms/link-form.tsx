@@ -18,9 +18,9 @@ export default function LinkForm() {
   const linkForm = async (formId: string) => {
     setLinkError(false)
     const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/forms`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ formId }),
+      headers: { "Content-Type": "application/json" },
+      method: "PATCH",
     })
     if (!response.ok) return setLinkError(true)
     queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })

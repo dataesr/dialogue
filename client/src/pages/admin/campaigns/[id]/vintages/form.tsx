@@ -64,9 +64,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
     try {
       const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages${v ? "/" + v._id : ""}`, {
         body: JSON.stringify(vintage),
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         method: v ? "PATCH" : "POST",
       })
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
@@ -83,9 +81,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
     event.preventDefault()
     if (!v) return
     await fetch(`/api/admin/campaigns/${campaignId}/vintages/${v._id}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       method: "DELETE",
     })
     redirect(`/campaigns/${campaignId}`)

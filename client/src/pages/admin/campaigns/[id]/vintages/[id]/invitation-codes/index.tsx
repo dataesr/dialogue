@@ -5,38 +5,38 @@ import { useParams } from "react-router-dom"
 
 import type { InvitationCode } from "../../../../../../../../../server/src/types/vintage"
 
-const roles: Record<InvitationCode["role"], string> = {
-  reader: "Lecteur",
+const spaceTypes: Record<InvitationCode["spaceType"], string> = {
   respondent: "Répondant",
-  validator: "Valideur",
+  supervisor1: "Supervisor niveau 1",
+  supervisor2: "Supervisor niveau 2",
 }
 
 export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) {
   const { campaignId, vintageId } = useParams()
   const queryClient = useQueryClient()
-  const [closing, setClosing] = useState<string>()
+  const [revoking, setRevoking] = useState<string>()
   const [error, setError] = useState(false)
 
-  const closeCode = async (value: string) => {
-    setClosing(value)
+  const revokeCode = async (value: string) => {
+    setRevoking(value)
     setError(false)
     try {
-      const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/codes/${encodeURIComponent(value)}/close`, {
+      const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/codes/${encodeURIComponent(value)}/revoke`, {
         method: "PATCH",
       })
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       await queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
     } catch (error) {
-      console.error("Erreur lors de la fermeture du code d'invitation", error)
+      console.error("Erreur lors de la révocation du code d'invitation", error)
       setError(true)
     } finally {
-      setClosing(undefined)
+      setRevoking(undefined)
     }
   }
 
   return (
     <>
-      {error && <Alert description="Impossible de fermer le code d'invitation." variant="error" />}
+      {error && <Alert description="Impossible de révoquer le code d'invitation." variant="error" />}
       {codes.length === 0 ? (
         <Text>Aucun code d'invitation disponible.</Text>
       ) : (
@@ -47,27 +47,21 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
                 <table>
                   <thead>
                     <tr>
-                      <th>Rôle</th>
+                      <th>Type d'espace</th>
                       <th>Code</th>
-                      <th>Statut</th>
-                      <th>Fermé le</th>
-                      <th>Fermé par</th>
                       <th></th>
                     </tr>
                   </thead>
                   <tbody>
                     {codes.map((code) => (
                       <tr key={code.value}>
-                        <td>{roles[code.role]}</td>
+                        <td>{spaceTypes[code.spaceType]}</td>
                         <td>{code.value}</td>
-                        <td>{code.closedAt ? "Fermé" : "Ouvert"}</td>
-                        <td>{code.closedAt ? new Date(code.closedAt).toLocaleString("fr-FR") : "—"}</td>
-                        <td>{code.closedBy ?? "—"}</td>
                         <td>
                           {!code.closedAt && (
                             <ButtonGroup align="right" isInlineFrom="sm" size="sm">
-                              <Button disabled={Boolean(closing)} onClick={() => closeCode(code.value)} size="sm" variant="secondary">
-                                Fermer
+                              <Button disabled={Boolean(revoking)} onClick={() => revokeCode(code.value)} size="sm" variant="secondary" color="error">
+                                Révoquer
                               </Button>
                             </ButtonGroup>
                           )}

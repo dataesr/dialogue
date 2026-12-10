@@ -3,7 +3,7 @@ import { MongoServerError, ObjectId } from "mongodb"
 
 import { auditedCollection as audit } from "../../../../services/auditedCollection.ts"
 import { db } from "../../../../services/mongo.ts"
-import type { Vintage, VintageForm, VintageNew } from "../../../../types/vintage.ts"
+import type { InvitationCode, Vintage, VintageForm, VintageNew } from "../../../../types/vintage.ts"
 import { generateInvitationCodes } from "../../../../utils/invitation-code.ts"
 import stagesRoutes from "./spaces/index.ts"
 
@@ -254,6 +254,50 @@ router.route(`${prefix}/:vintageId/codes/:code/close`).patch(async (req, res) =>
   const response = await strictAuditedCollection.updateOne({ _id, campaignId, codes: { $elemMatch: { value: req.params.code, closedAt: null } } }, { $set: { "codes.$.closedAt": new Date(), "codes.$.closedBy": userId } })
   if (!response) return res.status(404).json({ message: "Open invitation code not found" })
   res.status(200).json({ message: "Invitation code closed" })
+})
+
+router.route(`${prefix}/:vintageId/codes/:code/revoke`).patch(async (req, res) => {
+  const _id = new ObjectId(req.params.vintageId)
+  const campaignId = new ObjectId(req.params.campaignId)
+  const userId = req.user?.id
+  if (!userId) return res.status(401).json({ message: "Authentication required" })
+
+  // Recherche du code actuel pour récupérer le type d'espace
+  const vintage = await db.collection(collection).findOne({ _id, campaignId }, { projection: { codes: 1 } })
+  if (!vintage) return res.status(404).json({ message: "Vintage not found" })
+  const codeToRevoke = vintage.codes?.find((c: InvitationCode) => c.value === req.params.code && !c.closedAt)
+  if (!codeToRevoke) return res.status(404).json({ message: "Open invitation code not found" })
+
+  // Génération du nouveau code pour le meme type d'espace
+  let newCode: string | undefined
+  while (true) {
+    const generatedCodes = await generateInvitationCodes(codeExists)
+    newCode = generatedCodes.find((c) => c.spaceType === codeToRevoke.spaceType)?.value
+    if (newCode) break
+  }
+
+  // Fermeture de l'ancien code (on garde l'historique)
+  const closeResponse = await strictAuditedCollection.updateOne({ _id, campaignId, codes: { $elemMatch: { value: req.params.code, closedAt: null } } }, { $set: { "codes.$.closedAt": new Date(), "codes.$.closedBy": userId } })
+
+  if (!closeResponse) return res.status(404).json({ message: "Failed to close invitation code" })
+
+  // Ajout du nouveau code
+  const pushResponse = await strictAuditedCollection.updateOne(
+    { _id, campaignId },
+    {
+      $push: {
+        codes: {
+          value: newCode,
+          spaceType: codeToRevoke.spaceType,
+          closedAt: null,
+          closedBy: null,
+        },
+      } as any,
+    },
+  )
+
+  if (!pushResponse) return res.status(404).json({ message: "Failed to add new invitation code" })
+  res.status(200).json({ message: "Invitation code revoked and new code generated" })
 })
 
 const changeStream = db.collection(collection).watch([{ $match: { operationType: "delete" } }])

@@ -72,6 +72,18 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
     queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
   }
 
+  const handleDeleteSupervisor = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, structureId: string) => {
+    event.preventDefault()
+    const supervisors = selectedSpace?.supervisors.filter((supervisor) => supervisor.structureId !== structureId)
+    selectedSpace.supervisors = supervisors
+    await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/spaces/${selectedSpace?._id}`, {
+      body: JSON.stringify({ supervisors }),
+      headers: { "Content-Type": "application/json" },
+      method: "PATCH",
+    })
+    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+  }
+
   return (
     <>
       {isError && <Alert description="Erreur au chargement des structures" variant="error" />}
@@ -95,7 +107,16 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
             <ModalContent>
               <ul>
                 {selectedSpace?.supervisors.map((supervisor, index) =>
-                  <li key={index}>{supervisor.structureId} - {SPACE_TYPE.find((item) => item.key === supervisor.type)?.label  ?? "Type inconnu"}</li>
+                  <li key={index}>
+                    <Row>
+                      <Col xs={12} sm={10}>
+                        {selectedSpace?.supervisorsStructures.find((supervisorStructure) => supervisorStructure._id === supervisor.structureId).name} - {SPACE_TYPE.find((item) => item.key === supervisor.type)?.label ?? "Type inconnu"}
+                      </Col>
+                      <Col style={{ textAlign: "right" }} xs={12} sm={2}>
+                        <Button color="error" icon="delete-bin-line" onClick={(event) => handleDeleteSupervisor(event, supervisor.structureId)} size="sm" title="Supprimer" variant="secondary" />
+                      </Col>
+                    </Row>
+                  </li>
                 )}
               </ul>
               <Select
@@ -110,14 +131,14 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
               </Select>
               <ul>
                 {(structures as Structure[]).map((structure) =>
-                  <li className="" key={structure._id.toString()}>
+                  <li key={structure._id.toString()}>
                     <Row>
                       <Col>
                         {structure.name}
                       </Col>
                       <Col style={{ textAlign: "right" }}>
                         {!selectedSpace?.supervisors.map((supervisor) => supervisor.structureId).includes(structure?._id?.toString()) && <Button size="sm" variant="secondary" onClick={(event) => handleAddSupervisor(event, structure)}>
-                          {`Ajouter en temps que ${SPACE_TYPE.find((item) => item.key === supervisorStatus)?.label  ?? "Type inconnu"}`}
+                          {`Ajouter en temps que ${SPACE_TYPE.find((item) => item.key === supervisorStatus)?.label ?? "Type inconnu"}`}
                         </Button>}
                       </Col>
                     </Row>

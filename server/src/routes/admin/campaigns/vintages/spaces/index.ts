@@ -47,9 +47,10 @@ router.route(`${prefix}/:spaceId`)
   })
   .patch(async (req, res) => {
     const _id = new ObjectId(req.params.spaceId)
-    const { _id: _, ...space }: Space = req.body
+    const { _id: _, supervisors, ...space }: Space = req.body
     const spaceId = new ObjectId(_id)
-    const response = await auditedCollection.updateOne({ _id: spaceId }, { $set: { ...space } })
+    const supervisorsWithIds = supervisors.map((supervisor) => ({ ...supervisor, structureId: new ObjectId(supervisor.structureId) }))
+    const response = await auditedCollection.updateOne({ _id: spaceId }, { $set: { ...space, supervisors: supervisorsWithIds } })
     res.status(200).json({
       message: `Space modified. id: ${response?._id}`,
     })

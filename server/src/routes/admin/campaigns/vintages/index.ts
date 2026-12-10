@@ -140,6 +140,28 @@ router
                   vintageId: 1,
                 },
               },
+              {
+                $lookup: {
+                  from: "structures",
+                  localField: "supervisors.structureId",
+                  foreignField: "_id",
+                  as: "supervisorsStructures",
+                },
+              },
+              {
+                $project: {
+                  _id: 1,
+                  closedAt: 1,
+                  modifiedAt: 1,
+                  modifiedBy: 1,
+                  structureId: 1,
+                  structure: 1,
+                  supervisors: 1,
+                  supervisorsStructures: 1,
+                  type: 1,
+                  vintageId: 1,
+                },
+              },
             ],
           },
         },

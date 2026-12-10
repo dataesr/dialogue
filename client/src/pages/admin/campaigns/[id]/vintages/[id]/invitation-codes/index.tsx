@@ -1,7 +1,7 @@
+import { Alert, Button, ButtonGroup, Text } from "@dataesr/dsfr-plus"
+import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
-import { useQueryClient } from "@tanstack/react-query"
-import { Alert, Button, Text } from "@dataesr/dsfr-plus"
 
 import type { InvitationCode } from "../../../../../../../../../server/src/types/vintage"
 
@@ -52,7 +52,7 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
                       <th>Statut</th>
                       <th>Fermé le</th>
                       <th>Fermé par</th>
-                      <th>Action</th>
+                      <th></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -65,9 +65,11 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
                         <td>{code.closedBy ?? "—"}</td>
                         <td>
                           {!code.closedAt && (
-                            <Button size="sm" variant="secondary" disabled={Boolean(closing)} onClick={() => closeCode(code.value)}>
-                              Fermer
-                            </Button>
+                            <ButtonGroup align="right" isInlineFrom="sm" size="sm">
+                              <Button disabled={Boolean(closing)} onClick={() => closeCode(code.value)} size="sm" variant="secondary">
+                                Fermer
+                              </Button>
+                            </ButtonGroup>
                           )}
                         </td>
                       </tr>

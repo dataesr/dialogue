@@ -1,9 +1,11 @@
 import {
   Alert,
   Button,
+  Col,
   Modal,
   ModalContent,
   ModalTitle,
+  Row,
   Text,
   Title,
 } from "@dataesr/dsfr-plus"
@@ -51,16 +53,23 @@ export default function Campaigns() {
           />
         </ModalContent>
       </Modal>
-      <Title className="fr-my-3w">Campagnes</Title>
-      <Button
-        className="fr-mb-2w"
-        onClick={(event) => {
-          event.preventDefault()
-          setIsOpen(true)
-        }}
-      >
-        Nouvelle campagne
-      </Button>
+      <Row>
+        <Col xs={12} md={8}>
+          <Title as="h2" className="fr-my-3w">Campagnes</Title>
+        </Col>
+        <Col xs={12} md={4} style={{ textAlign: "right" }}>
+          <Button
+            className="fr-my-3w"
+            onClick={(event) => {
+              event.preventDefault()
+              setIsOpen(true)
+            }}
+            size="sm"
+          >
+            Nouvelle campagne
+          </Button>
+        </Col>
+      </Row>
       {isError && <Alert description="Erreur au chargement des campagnes" variant="error" />}
       {!isError && isLoading && <><Text>Chargement des campagnes</Text><Loader /></>}
       {!isError && !isLoading && (

@@ -132,13 +132,13 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
             </Col>
             <Col xs={12} md={4} style={{ textAlign: "right" }}>
               <Button
-                size="sm"
                 className="fr-mb-2w"
                 onClick={(event) => {
                   event.preventDefault()
                   setSelectedSpace(undefined)
                   setIsOpen(true)
                 }}
+                size="sm"
               >
                 Nouvel espace
               </Button>
@@ -170,7 +170,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                               <td>{SPACE_TYPE.find((item) => item.key === space.type)?.label ?? "Type inconnu"}</td>
                               <td>{space.closedAt?.toString()}</td>
                               <td>
-                                <ButtonGroup isInlineFrom="sm" size="sm" align="right">
+                                <ButtonGroup align="right" isInlineFrom="sm" size="sm">
                                   <Button
                                     onClick={(event) => {
                                       event.preventDefault()

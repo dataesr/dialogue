@@ -1,8 +1,10 @@
 import {
   Button,
+  Col,
   Modal,
   ModalContent,
   ModalTitle,
+  Row,
   Title,
 } from "@dataesr/dsfr-plus"
 import { useQueryClient } from "@tanstack/react-query"
@@ -38,16 +40,23 @@ export default function Vintages({ vintages = [] }: { vintages: VintageLight[] }
           />
         </ModalContent>
       </Modal>
-      <Title as="h4">Millésimes</Title>
-      <Button
-        className="fr-mb-2w"
-        onClick={(event) => {
-          event.preventDefault()
-          setIsOpen(true)
-        }}
-      >
-        Nouveau millésime
-      </Button>
+      <Row>
+        <Col xs={12} md={8}>
+          <Title as="h2">Millésimes</Title>
+        </Col>
+        <Col xs={12} md={4} style={{ textAlign: "right" }}>
+          <Button
+            className="fr-mb-2w"
+            onClick={(event) => {
+              event.preventDefault()
+              setIsOpen(true)
+            }}
+            size="sm"
+          >
+            Nouveau millésime
+          </Button>
+        </Col>
+      </Row>
       <div className="fr-table" id="table-0-component">
         <div className="fr-table__wrapper">
           <div className="fr-table__container">

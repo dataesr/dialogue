@@ -18,11 +18,6 @@ export default function Forms({ forms }: { forms: FormListItem[] }) {
         </Col>
       </Row>
       <Row>
-        <Col xs={12}>
-          <Title as="h3">Liste des formulaires liés</Title>
-        </Col>
-      </Row>
-      <Row>
         <Col>
           <LinkedForms forms={forms} />
         </Col>

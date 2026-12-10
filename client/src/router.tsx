@@ -4,7 +4,6 @@ import { Route, Routes } from "react-router-dom"
 import Loader from "./components/loader"
 import { AuthContext } from "./contexts/AuthContext.tsx"
 import Layout from "./layout"
-import Login from "./pages/admin/login"
 import Logs from "./pages/admin/audit-logs"
 import Builder from "./pages/admin/builder"
 import Campaigns from "./pages/admin/campaigns"
@@ -43,7 +42,6 @@ export default function Router() {
           <Route path="/campagnes/:campaignId/millesimes/:vintageId" element={<Vintage />} />
           <Route path="/etablissements" element={<Structures />} />
           <Route path="/formulaire" element={<Builder />} />
-          <Route path="/login" element={<Login />} />
           <Route path="/logs" element={<Logs />} />
           <Route path="/utilisateurs" element={<Users />} />
         </Route>

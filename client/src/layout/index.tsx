@@ -1,6 +1,6 @@
 import { Button, Col, Container, FastAccess, Footer, Header, Link, Logo, Nav, Row, Service, Skiplinks } from "@dataesr/dsfr-plus"
 import { useContext } from "react"
-import { Navigate, Outlet, useLocation } from "react-router-dom"
+import { Outlet, useLocation } from "react-router-dom"
 
 import { AuthContext } from "../contexts/AuthContext"
 
@@ -10,7 +10,9 @@ export default function Layout() {
   const { pathname } = useLocation()
   const { accessToken, user } = useContext(AuthContext)
 
-  if (pathname !== "/login" && !accessToken) return <Navigate to="/login" />
+  if (!accessToken) {
+    window.location.href = "https://compte.dev.dataesr.ovh/connexion?redirect=https%3A%2F%2Fdialogue.dev.dataesr.ovh%2F"
+  }
 
   return (
     <>
@@ -24,9 +26,11 @@ export default function Layout() {
       <Header>
         <Service name="Dialogue" tagline="#dialogue, l'outil du MESRE pour structurer les échanges et les interactions des acteurs de l'ESR" />
         <Logo text={VITE_MINISTER_NAME} />
-        <FastAccess>
-          {user ? <Button>Bonjour {user.firstName} {user.lastName}</Button> : <Button as="a" href="https://compte.dev.dataesr.ovh/connexion" target="_blank">Se connecter</Button>}
-        </FastAccess>
+        {user &&
+          <FastAccess>
+            <Button>Bonjour {user.firstName} {user.lastName}</Button>
+          </FastAccess>
+        }
         <Nav
           id="menu"
           extra={

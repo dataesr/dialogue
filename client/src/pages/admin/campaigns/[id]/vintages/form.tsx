@@ -1,4 +1,4 @@
-import { Alert, Button, ButtonGroup, Col, Container, Row, Select, SelectOption, TextInput } from "@dataesr/dsfr-plus"
+import { Alert, Button, ButtonGroup, Checkbox, Col, Container, Row, Select, SelectOption, TextInput } from "@dataesr/dsfr-plus"
 import { useState } from "react"
 import { redirect } from "react-router"
 import { useParams } from "react-router-dom"
@@ -24,11 +24,18 @@ const VINTAGE_STATUS_DISABLED = {
 type VintageForm = Omit<VintageNew, "campaignId" | "closesAt" | "opensAt"> & {
   closesAt: string
   opensAt: string
+  skipCodes?: boolean
 }
 
 export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit?: () => void; v?: Omit<Vintage, "forms"> }) {
   const { campaignId } = useParams()
-  const defaultVintage: VintageForm = { closesAt: new Date().toISOString().slice(0, 16), name: "", opensAt: new Date().toISOString().slice(0, 16), status: "draft" }
+  const defaultVintage: VintageForm = {
+    closesAt: new Date().toISOString().slice(0, 16),
+    name: "",
+    opensAt: new Date().toISOString().slice(0, 16),
+    status: "draft",
+    skipCodes: false,
+  }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
   const [submitError, setSubmitError] = useState(false)
@@ -62,8 +69,13 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
     }
     setSubmitError(false)
     try {
-      const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages${v ? "/" + v._id : ""}`, {
-        body: JSON.stringify(vintage),
+      const payload = Object.fromEntries(Object.entries(vintage).filter(([key]) => key !== "skipCodes"))
+      const url = new URL(`/api/admin/campaigns/${campaignId}/vintages${v ? "/" + v._id : ""}`, window.location.origin)
+      if (!v && vintage.skipCodes) {
+        url.searchParams.append("skipCodes", "true")
+      }
+      const response = await fetch(url.toString(), {
+        body: JSON.stringify(payload),
         headers: { "Content-Type": "application/json" },
         method: v ? "PATCH" : "POST",
       })
@@ -107,7 +119,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
               value={vintage.name}
             />
           </Col>
-          <Col>
+          <Col xs={12} md={12}>
             <Select
               aria-label="Statut"
               disabledKeys={VINTAGE_STATUS_DISABLED?.[vintage.status] ?? []}
@@ -123,7 +135,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
               ))}
             </Select>
           </Col>
-          <Col>
+          <Col xs={12} md={6}>
             <TextInput
               label="Ouverture"
               onChange={(event) => {
@@ -134,7 +146,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
               value={(vintage?.opensAt ?? new Date())?.toString() ?? ""}
             />
           </Col>
-          <Col>
+          <Col xs={12} md={6}>
             <TextInput
               label="Fermeture"
               onChange={(event) => {
@@ -145,12 +157,15 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
               value={(vintage?.closesAt ?? new Date())?.toString() ?? ""}
             />
           </Col>
+          {!v && (
+            <Col xs={12} md={12}>
+              <Checkbox label="Ne pas générer les codes d'invitation" onChange={(e) => setVintage({ ...vintage, skipCodes: e.target.checked })} checked={vintage.skipCodes} />
+            </Col>
+          )}
           <Col>
             <ButtonGroup isInlineFrom="sm" size="sm" align="right">
-              <Button type="submit" variant="secondary">
-                Valider
-              </Button>
-              {v && <Button onClick={handleDelete} color="error" icon="delete-bin-line" title="Supprimer" variant="secondary" />}
+              <Button type="submit">Valider</Button>
+              {v && <Button onClick={handleDelete} color="error" icon="delete-bin-line" title="Supprimer" />}
             </ButtonGroup>
           </Col>
         </Row>

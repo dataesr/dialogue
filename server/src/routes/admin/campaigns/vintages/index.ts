@@ -65,6 +65,7 @@ router
   })
   .post(async (req, res) => {
     const campaignId = new ObjectId(req.params.campaignId)
+    const skipCodes = req.query.skipCodes === "true"
     const vintage: VintageNew = {
       campaignId,
       name: req.body.name,
@@ -76,14 +77,18 @@ router
     if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters"
     if (Object.keys(errors).length > 0) return res.status(304).json({ message: Object.values(errors).join("\n") })
     let response
-    while (true) {
-      vintage.codes = await generateInvitationCodes(codeExists)
-      try {
-        response = await strictAuditedCollection.insertOne(vintage)
-        break
-      } catch (error) {
-        if (!isDuplicateCode(error)) throw error
+    if (!skipCodes) {
+      while (true) {
+        vintage.codes = await generateInvitationCodes(codeExists)
+        try {
+          response = await strictAuditedCollection.insertOne(vintage)
+          break
+        } catch (error) {
+          if (!isDuplicateCode(error)) throw error
+        }
       }
+    } else {
+      response = await strictAuditedCollection.insertOne(vintage)
     }
     res.status(201).json({
       message: `Vintage ${vintage.name} added. id: ${response?.insertedId}`,

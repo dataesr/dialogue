@@ -28,7 +28,7 @@ export default function Layout() {
         <Logo text={VITE_MINISTER_NAME} />
         {user &&
           <FastAccess>
-            <Button>Bonjour {user.firstName} {user.lastName}</Button>
+            <Button as="a" href="https://compte.dev.dataesr.ovh" target="_blank">Bonjour {user.firstName} {user.lastName}</Button>
           </FastAccess>
         }
         <Nav

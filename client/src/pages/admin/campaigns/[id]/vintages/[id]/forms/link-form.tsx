@@ -49,7 +49,7 @@ export default function LinkForm() {
         Ajouter un formulaire au millésime
       </Button>
       <Modal isOpen={isOpen} hide={() => setIsOpen(false)} size="lg">
-        <ModalTitle>Lié un formulaire</ModalTitle>
+        <ModalTitle>Lier un formulaire</ModalTitle>
         <ModalContent>
           <Container>
             <form onSubmit={(e) => e.preventDefault()}>

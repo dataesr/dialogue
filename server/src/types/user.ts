@@ -13,5 +13,3 @@ export interface User {
   modifiedBy: string
   role?: UserRole
 }
-
-export type UserNew = Omit<User, '_id' | 'modifiedBy' | 'modifiedAt'>

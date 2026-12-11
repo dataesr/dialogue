@@ -15,8 +15,8 @@ router.route(prefix)
   .get(async (req, res) => {
     const vintageId = new ObjectId(req.params.vintageId)
     let filters = { vintageId }
-    if (req?.auth?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains:req?.auth?.domains }).toArray()
+    if (req?.user?.role !== "admin") {
+      const structures = await db.collection("structures").find({ domains:req?.user?.domains }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
       const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
       const spacesIds = spaces.map((space) => space._id)

@@ -26,8 +26,8 @@ router
   .get(async (req, res) => {
     const campaignId = new ObjectId(req.params.campaignId)
     let filters = { campaignId }
-    if (req?.auth?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains:req?.auth?.domains }).toArray()
+    if (req?.user?.role !== "admin") {
+      const structures = await db.collection("structures").find({ domains:req?.user?.domains }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
       const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
       const vintagesIds = spaces.map((space) => space.vintageId)
@@ -236,7 +236,7 @@ router
   })
   .patch(async (req, res) => {
     const _id = new ObjectId(req.params.vintageId)
-    const { _id: _, campaignId: _campaignId, codes: _codes, ...vintage }: Vintage = req.body
+    const { _id: _, campaignId, campaignName, codes, spaces, ...vintage }: Vintage = req.body
     const errors: { name?: string; status?: string } = {}
     if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters"
     if (Object.keys(errors).length > 0) return res.status(304).json({ message: Object.values(errors).join("\n") })

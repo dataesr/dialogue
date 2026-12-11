@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 
-export type AuditContext = { ip?: string; requestId?: string; userEmail?: string; userId?: string }
+export type AuditContext = { userEmail?: string, userId?: string, userName?: string }
 
 const storage = new AsyncLocalStorage<AuditContext>()
 

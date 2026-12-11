@@ -17,8 +17,8 @@ const vintagesAuditedCollection = audit(vintagesCollection)
 router.route(prefix)
   .get(async (req, res) => {
     let filters = {}
-    if (req?.auth?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains:req?.auth?.domains }).toArray()
+    if (req?.user?.role !== "admin") {
+      const structures = await db.collection("structures").find({ domains:req?.user?.domains }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
       const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
       const vintagesIds = spaces.map((space) => space.vintageId)

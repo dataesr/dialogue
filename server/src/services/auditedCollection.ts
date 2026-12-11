@@ -62,8 +62,8 @@ export function auditedCollection(name: string, options?: { throwErrors?: boolea
       withTransaction(async (session) => {
         const { userId } = getContext()
         const toInsert = { ...doc, modifiedAt: new Date(), modifiedBy: userId ?? "system" }
-        const res = await collection.insertOne(toInsert, { session }) // insert dans la collection cible
-        await audit.insertOne(entry("create", res.insertedId, diff({}, toInsert), userId ?? "system"), { session }) // insert dans la collection d'audit
+        const res = await collection.insertOne(toInsert, { session })
+        await audit.insertOne(entry("create", res.insertedId, diff({}, toInsert), userId ?? "system"), { session })
         return res
       }).catch(handleError),
 
@@ -73,7 +73,7 @@ export function auditedCollection(name: string, options?: { throwErrors?: boolea
         if (!before) return null
         const { userId } = getContext()
         // Ajout des infos de mise à jour
-        await collection.updateOne({ ...filter, _id: before._id }, { ...update, $set: { ...update.$set, updatedAt: new Date(), updatedBy: userId } }, { session })
+        await collection.updateOne({ ...filter, _id: before._id }, { ...update, $set: { ...update.$set, modifiedAt: new Date(), modifiedBy: userId ?? "system" } }, { session })
         const after = await collection.findOne({ _id: before._id }, { session })
         // audit des changements
         const changes = diff(before, after ?? {})

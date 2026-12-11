@@ -14,7 +14,15 @@ const auditedCollection = audit(collection)
 router.route(prefix)
   .get(async (req, res) => {
     const vintageId = new ObjectId(req.params.vintageId)
-    const response = await db.collection(collection).find({ vintageId }).toArray()
+    let filters = { vintageId }
+    if (req?.auth?.role !== "admin") {
+      const structures = await db.collection("structures").find({ domains:req?.auth?.domains }).toArray()
+      const structuresIds = structures.map((structure) => structure.paysageId)
+      const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
+      const spacesIds = spaces.map((space) => space._id)
+      filters = { ...filters, _id: { $in: spacesIds } }
+    }
+    const response = await db.collection(collection).find(filters).toArray()
     res.json(response)
   })
   .post(async (req, res) => {

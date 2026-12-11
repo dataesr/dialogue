@@ -73,7 +73,10 @@ router.use(async (req, res, next) => {
   const verifier = createTokenVerifier({ audience: "dialogue" })
   const verified = await verifier.verify(token)
   if (!verified?.aud?.includes("dialogue")) return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
-  req.auth = verified
+  req.auth = {
+    ...verified,
+    domains: verified?.email.split("@")?.[1]
+  }
   next()
 })
 

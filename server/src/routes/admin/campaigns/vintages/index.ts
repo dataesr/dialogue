@@ -15,7 +15,7 @@ const strictAuditedCollection = audit(collection, { throwErrors: true })
 const spacesCollection = "spaces"
 const spacesAuditedCollection = audit(spacesCollection)
 
-// creation d'un index pour gérer d'éventuel code identiques à la création
+// Creation d'un index pour gérer d'éventuel code identiques à la création
 await db.collection(collection).createIndex({ "codes.value": 1 }, { unique: true, partialFilterExpression: { "codes.value": { $type: "string" } } })
 const codeExists = async (value: string) => Boolean(await db.collection(collection).findOne({ "codes.value": value }, { projection: { _id: 1 } }))
 const isDuplicateCode = (error: unknown) => error instanceof MongoServerError && error.code === 11000 && Boolean(error.keyPattern?.["codes.value"]) // se bas esur l'index créé au dessus (grace à "unique")
@@ -25,10 +25,18 @@ router
   .route(prefix)
   .get(async (req, res) => {
     const campaignId = new ObjectId(req.params.campaignId)
+    let filters = { campaignId }
+    if (req?.auth?.role !== "admin") {
+      const structures = await db.collection("structures").find({ domains:req?.auth?.domains }).toArray()
+      const structuresIds = structures.map((structure) => structure.paysageId)
+      const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
+      const vintagesIds = spaces.map((space) => space.vintageId)
+      filters = { ...filters, _id: { $in: vintagesIds } }
+    }
     const response = await db
       .collection(collection)
       .aggregate([
-        { $match: { campaignId } },
+        { $match: filters },
         {
           $project: {
             modifiedAt: 0,

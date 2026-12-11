@@ -73,38 +73,40 @@ export default function Campaigns() {
       {isError && <Alert description="Erreur au chargement des campagnes" variant="error" />}
       {!isError && isLoading && <><Text>Chargement des campagnes</Text><Loader /></>}
       {!isError && !isLoading && (
-        <div className="fr-table" id="table-0-component">
-          <div className="fr-table__wrapper">
-            <div className="fr-table__container">
-              <div className="fr-table__content">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Nom</th>
-                      <th>Nom court</th>
-                      <th>Accroche</th>
-                      <th>Mode de validation</th>
-                      <th>Millésimes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(campaigns ?? []).map((campaign: CampaignLight) => (
-                      <tr key={campaign._id.toString()}>
-                        <td>
-                          <a href={`./campagnes/${campaign._id}`}>{campaign.name}</a>
-                        </td>
-                        <td>{campaign?.shortName}</td>
-                        <td>{campaign?.tagline}</td>
-                        <td>{CAMPAIGN_VALIDATIONS.find((item) => item.key === campaign.validation)?.label ?? "Mode de validation inconnu"}</td>
-                        <td>{campaign?.numberOfVintages}</td>
+        (campaigns ?? []).length === 0
+          ? <div>Vous n'avez pas de campagne en cours</div>
+          : <div className="fr-table" id="table-0-component">
+            <div className="fr-table__wrapper">
+              <div className="fr-table__container">
+                <div className="fr-table__content">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Nom</th>
+                        <th>Nom court</th>
+                        <th>Accroche</th>
+                        <th>Mode de validation</th>
+                        <th>Millésimes</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {(campaigns ?? []).map((campaign: CampaignLight) => (
+                        <tr key={campaign._id.toString()}>
+                          <td>
+                            <a href={`./campagnes/${campaign._id}`}>{campaign.name}</a>
+                          </td>
+                          <td>{campaign?.shortName}</td>
+                          <td>{campaign?.tagline}</td>
+                          <td>{CAMPAIGN_VALIDATIONS.find((item) => item.key === campaign.validation)?.label ?? "Mode de validation inconnu"}</td>
+                          <td>{campaign?.numberOfVintages}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
-        </div>
       )}
     </>
   )

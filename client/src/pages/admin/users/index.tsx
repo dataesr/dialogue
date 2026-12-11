@@ -78,46 +78,54 @@ export default function Users() {
       >
         Nouvel utilisateur
       </Button>
-      <table className="fr-table">
-        <thead>
-          <tr>
-            <th>Prénom</th>
-            <th>Nom</th>
-            <th>Email</th>
-            <th>Rôle</th>
-          </tr>
-        </thead>
-        <tbody>
-          {isError && (
-            <tr>
-              <td role="alert">Impossible de charger les utilisateurs.</td>
-            </tr>
-          )}
-          {isLoading && (
-            <tr>
-              <td>
-                <Loader />
-              </td>
-            </tr>
-          )}
-          {!isLoading &&
-            users &&
-            users.length > 0 &&
-            users.map((user: User) => (
-              <tr key={user._id.toString()}>
-                <td>{user?.firstName}</td>
-                <td>{user?.lastName}</td>
-                <td>{user?.email}</td>
-                <td>{user?.role}</td>
-              </tr>
-            ))}
-          {!isLoading && users?.length === 0 && (
-            <tr>
-              <td>No users</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      <div className="fr-table" id="table-0-component">
+        <div className="fr-table__wrapper">
+          <div className="fr-table__container">
+            <div className="fr-table__content">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Prénom</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {isError && (
+                    <tr>
+                      <td role="alert">Impossible de charger les utilisateurs.</td>
+                    </tr>
+                  )}
+                  {isLoading && (
+                    <tr>
+                      <td>
+                        <Loader />
+                      </td>
+                    </tr>
+                  )}
+                  {!isLoading &&
+                    users &&
+                    users.length > 0 &&
+                    users.map((user: User) => (
+                      <tr key={user._id.toString()}>
+                        <td>{user?.firstName}</td>
+                        <td>{user?.lastName}</td>
+                        <td>{user?.email}</td>
+                        <td>{user?.role}</td>
+                      </tr>
+                    ))}
+                  {!isLoading && users?.length === 0 && (
+                    <tr>
+                      <td>No users</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   )
 }

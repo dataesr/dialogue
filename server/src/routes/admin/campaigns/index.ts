@@ -15,9 +15,20 @@ const vintagesAuditedCollection = audit(vintagesCollection)
 
 // /admin/campaigns
 router.route(prefix)
-  .get(async (_req, res) => {
+  .get(async (req, res) => {
+    const domains = req?.auth?.email.split("@")?.[1]
+    let filters = {}
+    if (req?.auth?.role !== "admin") {
+      const structures = await db.collection("structures").find({ domains }).toArray()
+      const structuresIds = structures.map((structure) => structure.paysageId)
+      const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
+      const vintagesIds = spaces.map((space) => space.vintageId)
+      const vintages = await db.collection("vintages").find({ _id: { $in: vintagesIds } }).toArray()
+      const campaignsIds = vintages.map((vintage) => vintage.campaignId)
+      filters = { _id: { $in: campaignsIds } }
+    }
     const response = await db.collection(collection).aggregate([
-      { $match: {} },
+      { $match: filters },
       {
         $project: {
           modifiedAt: 0,

@@ -55,7 +55,9 @@ export default function Campaigns() {
       </Modal>
       <Row>
         <Col xs={12} md={8}>
-          <Title as="h2" className="fr-my-3w">Campagnes</Title>
+          <Title as="h2" className="fr-my-3w">
+            Campagnes
+          </Title>
         </Col>
         <Col xs={12} md={4} style={{ textAlign: "right" }}>
           <Button
@@ -64,6 +66,7 @@ export default function Campaigns() {
               event.preventDefault()
               setIsOpen(true)
             }}
+            icon="add-line"
             size="sm"
           >
             Nouvelle campagne
@@ -71,11 +74,18 @@ export default function Campaigns() {
         </Col>
       </Row>
       {isError && <Alert description="Erreur au chargement des campagnes" variant="error" />}
-      {!isError && isLoading && <><Text>Chargement des campagnes</Text><Loader /></>}
-      {!isError && !isLoading && (
-        (campaigns ?? []).length === 0
-          ? <div>Vous n'avez pas de campagne en cours</div>
-          : <div className="fr-table" id="table-0-component">
+      {!isError && isLoading && (
+        <>
+          <Text>Chargement des campagnes</Text>
+          <Loader />
+        </>
+      )}
+      {!isError &&
+        !isLoading &&
+        ((campaigns ?? []).length === 0 ? (
+          <div>Vous n'avez pas de campagne en cours</div>
+        ) : (
+          <div className="fr-table" id="table-0-component">
             <div className="fr-table__wrapper">
               <div className="fr-table__container">
                 <div className="fr-table__content">
@@ -107,7 +117,7 @@ export default function Campaigns() {
               </div>
             </div>
           </div>
-      )}
+        ))}
     </>
   )
 }

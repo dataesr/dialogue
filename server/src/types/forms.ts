@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb"
+import type { ObjectId } from "mongodb"
 
 export interface Form {
   _id: ObjectId
@@ -7,4 +7,7 @@ export interface Form {
   description: string
   form: unknown
   name: string
+  tags: string[]
 }
+
+export type FormNew = Omit<Form, "_id" | "addedAt" | "addedBy">

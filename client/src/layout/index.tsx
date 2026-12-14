@@ -26,11 +26,13 @@ export default function Layout() {
       <Header>
         <Service name="Dialogue" tagline="#dialogue, l'outil du MESRE pour structurer les échanges et les interactions des acteurs de l'ESR" />
         <Logo text={VITE_MINISTER_NAME} />
-        {user &&
+        {user && (
           <FastAccess>
-            <Button as="a" href="https://compte.dev.dataesr.ovh" target="_blank">Bonjour {user.firstName} {user.lastName}</Button>
+            <Button as="a" href="https://compte.dev.dataesr.ovh" target="_blank">
+              Bonjour {user.firstName} {user.lastName}
+            </Button>
           </FastAccess>
-        }
+        )}
         <Nav
           id="menu"
           extra={
@@ -50,6 +52,9 @@ export default function Layout() {
           </Link>
           <Link current={pathname === "/etablissements"} href="/etablissements">
             Etablissements
+          </Link>
+          <Link current={pathname === "/formulaires"} href="/formulaires">
+            Formulaires
           </Link>
         </Nav>
       </Header>

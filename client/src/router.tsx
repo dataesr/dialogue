@@ -11,6 +11,7 @@ import Campaign from "./pages/admin/campaigns/[id]"
 import Vintage from "./pages/admin/campaigns/[id]/vintages/[id]"
 import Structures from "./pages/admin/structures"
 import Users from "./pages/admin/users"
+import Forms from "./pages/admin/forms"
 
 export default function Router() {
   const context = useContext(AuthContext)
@@ -32,19 +33,20 @@ export default function Router() {
     }
   }, [context])
 
-  return (
-    !context
-      ? <Loader />
-      : <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Campaigns />} />
-          <Route path="/campagnes/:campaignId" element={<Campaign />} />
-          <Route path="/campagnes/:campaignId/millesimes/:vintageId" element={<Vintage />} />
-          <Route path="/etablissements" element={<Structures />} />
-          <Route path="/formulaire" element={<Builder />} />
-          <Route path="/logs" element={<Logs />} />
-          <Route path="/utilisateurs" element={<Users />} />
-        </Route>
-      </Routes>
+  return !context ? (
+    <Loader />
+  ) : (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Campaigns />} />
+        <Route path="/campagnes/:campaignId" element={<Campaign />} />
+        <Route path="/campagnes/:campaignId/millesimes/:vintageId" element={<Vintage />} />
+        <Route path="/etablissements" element={<Structures />} />
+        <Route path="/formulaire" element={<Builder />} />
+        <Route path="/logs" element={<Logs />} />
+        <Route path="/utilisateurs" element={<Users />} />
+        <Route path="/formulaires" element={<Forms />} />
+      </Route>
+    </Routes>
   )
 }

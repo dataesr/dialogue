@@ -2,7 +2,7 @@
   "name": "dialogue",
   "private": true,
   "version": "0.0.1",
-  "description": "Dialogue",
+  "description": "#dialogue, the MESRE tool for structuring exchanges and interactions among stakeholders in higher education and research",
   "license": "MIT",
   "workspaces": [
     "client",

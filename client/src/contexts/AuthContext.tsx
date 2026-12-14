@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { createContext } from "react"
 
+import { APP_NAME } from "../../../commons/const"
+
 const { VITE_SSO_URL } = import.meta.env
 
 export const AuthContext = createContext(null)
@@ -33,33 +35,34 @@ export const AuthProvider = ({ children }) => {
           headers: { "Authorization": `Bearer ${accessToken}` },
         })
         const users = await response2.json()
-        // TODO: Rename dialogRole
-        let role = "reader"
-        // TODO: Set app name "dialogue" in var env
-        if (user && user.aud.includes("dialogue") && users.length === 0) {
-          role = user?.role === "admin" ? "admin" : role
+        let dialogRole = "reader"
+        if (user && user.aud.includes(APP_NAME) && users.length === 0) {
+          dialogRole = user?.role === "admin" ? "admin" : dialogRole
           await fetch("/api/admin/users", {
             body: JSON.stringify({
               email: user.email,
               firstName: user.firstName,
               lastName: user.lastName,
-              role,
+              role: dialogRole,
             }),
             headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
             method: "POST",
           })
         } else {
-          role = users?.[0]?.role
+          dialogRole = users?.[0]?.role
         }
-        return { accessToken, role, user }
+        return { accessToken, dialogRole, user }
       } else {
-        return { accessToken: undefined, role: undefined, user: undefined }
+        return { accessToken: undefined, dialogRole: undefined, user: undefined }
       }
     },
     refetchInterval: 9 * 60 * 1000, // every 9 minutes
   })
 
-  // TODO: Move here the check in the layout
+  if (data && !data?.accessToken) {
+    window.location.href = `https://compte.dev.dataesr.ovh/connexion?redirect=${encodeURIComponent(window.location.href)}`
+  }
+
   return (
     <AuthContext.Provider value={data}>
       {children}

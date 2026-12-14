@@ -3,6 +3,7 @@ import express, { type Express } from "express"
 import { createRemoteJWKSet, jwtVerify } from "jose"
 import path from "path"
 
+import { APP_NAME } from "../commons/const.ts"
 import router from "./src/router.ts"
 import { runWithContext } from "./src/services/auditContext.ts"
 import { db } from "./src/services/mongo.ts"
@@ -74,28 +75,30 @@ app.use(apiRoute, async (req, res, next) => {
   const authorization = req?.headers?.authorization
   if (!authorization) return res.status(403).json({ error: "No credentials sent!" })
   if (!authorization.startsWith("Bearer ")) return res.status(401).json({ error: "Invalid credentials send!" })
-  // TODO: replace "Bearer ""
-  const token = authorization.slice(7)
+  const token = authorization.replace("Bearer ", "")
   if (!token) return res.status(401).json({ error: "Invalid credentials send!" })
-  const verifier = createTokenVerifier({ audience: "dialogue" })
+  const verifier = createTokenVerifier({ audience: APP_NAME })
   const verified = await verifier.verify(token)
-  if (!verified?.aud?.includes("dialogue")) return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
+  if (!verified?.aud?.includes(APP_NAME)) return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
   req.user = {
     ...verified,
     domains: verified?.email.split("@")?.[1]
   }
   const filters = verified?.email ? { email: verified.email } : {}
   const response = await db.collection("users").find(filters).toArray()
-  if (response.length > 0) req.user._id = response[0]._id
+  if (response.length > 0) {
+    req._id = response[0]._id
+    req.role = response[0].role
+  }
   next()
 })
 app.use(apiRoute, (req, _res, next) => {
   runWithContext(
     {
-      // TODO: Add user role to context
       userEmail: req?.user?.email,
-      userId: req?.user?._id,
+      userId: req?._id,
       userName: `${req?.user?.firstName} ${req?.user?.lastName}`,
+      userRole: req?.role,
     },
     next,
   )

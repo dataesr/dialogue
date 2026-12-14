@@ -1,18 +1,29 @@
-import { Button, Col, Container, FastAccess, Footer, Header, Link, Logo, Nav, Row, Service, Skiplinks } from "@dataesr/dsfr-plus"
+import {
+  Button,
+  Col,
+  Container,
+  FastAccess,
+  Footer,
+  Header,
+  Link,
+  Logo,
+  Nav,
+  Row,
+  Service,
+  Skiplinks,
+} from "@dataesr/dsfr-plus"
 import { useContext } from "react"
 import { Outlet, useLocation } from "react-router-dom"
 
+import { APP_NAME } from "../../../commons/const"
 import { AuthContext } from "../contexts/AuthContext"
+import { capitalize } from "../utils/index"
 
 const { VITE_MINISTER_NAME, VITE_VERSION } = import.meta.env
 
 export default function Layout() {
   const { pathname } = useLocation()
-  const { accessToken, user } = useContext(AuthContext)
-
-  if (!accessToken) {
-    window.location.href = "https://compte.dev.dataesr.ovh/connexion?redirect=https%3A%2F%2Fdialogue.dev.dataesr.ovh%2F"
-  }
+  const { user } = useContext(AuthContext)
 
   return (
     <>
@@ -24,7 +35,7 @@ export default function Layout() {
         ]}
       />
       <Header>
-        <Service name="Dialogue" tagline="#dialogue, l'outil du MESRE pour structurer les échanges et les interactions des acteurs de l'ESR" />
+        <Service name={capitalize(APP_NAME)} tagline="#dialogue, l'outil du MESRE pour structurer les échanges et les interactions des acteurs de l'ESR" />
         <Logo text={VITE_MINISTER_NAME} />
         {user && (
           <FastAccess>

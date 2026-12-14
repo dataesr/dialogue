@@ -13,8 +13,9 @@ const perPage = 1000
 // /admin/structures
 router
   .route(prefix)
-  .get(async (_req, res) => {
-    const response = await db.collection(collection).find().limit(10).toArray()
+  .get(async (req, res) => {
+    const { limit = 10, skip = 0 } = req?.query
+    const response = await db.collection(collection).find().limit(Number(limit)).skip(Number(skip)).toArray()
     const structures: Structure[] = response.map((structure) => ({
       ...structure,
       searchableText: `${structure.paysageId} ${structure.name} ${structure.shortName}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),

@@ -63,7 +63,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
   const { data: structures, isError, isLoading } = useQuery({
     queryKey: ["structures"],
     queryFn: async () => {
-      const response = await fetch("/api/admin/structures")
+      const response = await fetch("/api/admin/structures?limit=10&skip=0")
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       return response.json()
     }

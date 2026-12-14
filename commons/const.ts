@@ -1,0 +1,1 @@
+export const STRUCTURES_PER_PAGE = 10

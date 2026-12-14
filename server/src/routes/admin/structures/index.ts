@@ -1,5 +1,6 @@
 import { Router } from "express"
 
+import { STRUCTURES_PER_PAGE } from "../../../../../commons/const.ts"
 import { db } from "../../../services/mongo.ts"
 import type { Structure } from "../../../types/structure.ts"
 
@@ -14,7 +15,7 @@ const perPage = 1000
 router
   .route(prefix)
   .get(async (req, res) => {
-    const { limit = 10, skip = 0 } = req?.query
+    const { limit = STRUCTURES_PER_PAGE, skip = 0 } = req?.query
     const response = await db.collection(collection).find().limit(Number(limit)).skip(Number(skip)).toArray()
     const structures: Structure[] = response.map((structure) => ({
       ...structure,

@@ -3,7 +3,7 @@ import { useState } from "react"
 import { redirect } from "react-router"
 import { useParams } from "react-router-dom"
 
-import type { Vintage, VintageNew, VintageStatus } from "../../../../../../../server/src/types/vintage"
+import type { Vintage, VintageNew, VintageStatus } from "../../../../../../../commons/types/vintage"
 
 const VINTAGE_STATUS = [
   { key: "draft", label: "Brouillon" },

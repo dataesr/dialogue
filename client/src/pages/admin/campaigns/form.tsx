@@ -8,7 +8,7 @@ import {
 import { useState } from "react"
 import { redirect } from "react-router"
 
-import type { Campaign, CampaignNew, CampaignValidation } from "../../../../../server/src/types/campaign"
+import type { Campaign, CampaignNew, CampaignValidation } from "../../../../../commons/types/campaign"
 
 type CampaignForm = Omit<CampaignNew, "validation"> & {
   validation: CampaignValidation | ""

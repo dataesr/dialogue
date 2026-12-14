@@ -33,7 +33,9 @@ export const AuthProvider = ({ children }) => {
           headers: { "Authorization": `Bearer ${accessToken}` },
         })
         const users = await response2.json()
+        // TODO: Rename dialogRole
         let role = "reader"
+        // TODO: Set app name "dialogue" in var env
         if (user && user.aud.includes("dialogue") && users.length === 0) {
           role = user?.role === "admin" ? "admin" : role
           await fetch("/api/admin/users", {
@@ -57,6 +59,7 @@ export const AuthProvider = ({ children }) => {
     refetchInterval: 9 * 60 * 1000, // every 9 minutes
   })
 
+  // TODO: Move here the check in the layout
   return (
     <AuthContext.Provider value={data}>
       {children}

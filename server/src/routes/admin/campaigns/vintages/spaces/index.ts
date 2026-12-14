@@ -1,9 +1,9 @@
 import { Router } from "express"
 import { ObjectId } from "mongodb"
 
+import type { Space, SpaceNew } from "../../../../../../../commons/types/space.ts"
 import { auditedCollection as audit } from "../../../../../services/auditedCollection.ts"
 import { db } from "../../../../../services/mongo.ts"
-import type { Space, SpaceNew } from "../../../../../types/space.ts"
 
 const router = Router()
 const collection = "spaces"

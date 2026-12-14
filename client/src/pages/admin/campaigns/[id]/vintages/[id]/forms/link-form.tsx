@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { Form } from "../../../../../../../../../server/src/types/forms"
+import type { Form } from "../../../../../../../../../commons/types/forms"
 import Loader from "../../../../../../../components/loader"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }

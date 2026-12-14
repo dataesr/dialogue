@@ -1,9 +1,9 @@
 import { Router } from "express"
 import { ObjectId } from "mongodb"
 
+import type { Campaign, CampaignNew } from "../../../../../commons/types/campaign.ts"
 import { auditedCollection as audit } from "../../../services/auditedCollection.ts"
 import { db } from "../../../services/mongo.ts"
-import type { Campaign, CampaignNew } from "../../../types/campaign.ts"
 import vintagesRoutes from "./vintages/index.ts"
 
 const router = Router()

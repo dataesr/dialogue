@@ -18,10 +18,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { Space, SpaceLight } from "../../../../../../../../../server/src/types/space"
+import type { Space, SpaceLight } from "../../../../../../../../../commons/types/space"
+import type { Structure } from "../../../../../../../../../commons/types/structure"
 import Loader from "../../../../../../../components/loader"
 import SpaceForm from "./form"
-import type { Structure } from "../../../../../../../../../server/src/types/structure"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
 

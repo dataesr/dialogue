@@ -74,6 +74,7 @@ app.use(apiRoute, async (req, res, next) => {
   const authorization = req?.headers?.authorization
   if (!authorization) return res.status(403).json({ error: "No credentials sent!" })
   if (!authorization.startsWith("Bearer ")) return res.status(401).json({ error: "Invalid credentials send!" })
+  // TODO: replace "Bearer ""
   const token = authorization.slice(7)
   if (!token) return res.status(401).json({ error: "Invalid credentials send!" })
   const verifier = createTokenVerifier({ audience: "dialogue" })
@@ -91,6 +92,7 @@ app.use(apiRoute, async (req, res, next) => {
 app.use(apiRoute, (req, _res, next) => {
   runWithContext(
     {
+      // TODO: Add user role to context
       userEmail: req?.user?.email,
       userId: req?.user?._id,
       userName: `${req?.user?.firstName} ${req?.user?.lastName}`,

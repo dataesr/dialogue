@@ -2,7 +2,7 @@ import { Alert, Badge, Button, Col, Container, Row, Select, SelectOption, Text, 
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
-import type { Log } from "../../../../../server/src/types/logs"
+import type { Log } from "../../../../../commons/types/logs"
 import Loader from "../../../components/loader"
 
 type SortField = "timestamp" | "user" | "action" | "collection"

@@ -11,7 +11,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { VintageLight } from "../../../../../../../server/src/types/vintage"
+import type { VintageLight } from "../../../../../../../commons/types/vintage"
 import VintageForm from "./form"
 
 const VINTAGE_STATUS = [

@@ -6,20 +6,22 @@ import {
   Text,
   Title,
 } from "@dataesr/dsfr-plus"
-import { useQuery } from "@tanstack/react-query"
-
-import type { Structure } from "../../../../../server/src/types/structure"
-import Loader from "../../../components/loader"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
+
+import { STRUCTURES_PER_PAGE } from "../../../../../commons/const"
+import type { Structure } from "../../../../../commons/types/structure"
+import Loader from "../../../components/loader"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
 
 export default function Structures() {
-  const [limit] = useState(10)
+  const [limit] = useState(STRUCTURES_PER_PAGE)
   const [skip, setSkip] = useState(0)
   const [structures, setStructures] = useState([])
 
   const { isError, isLoading } = useQuery<Structure[]>({
+    placeholderData: keepPreviousData,
     queryKey: ["structures", limit, skip],
     queryFn: async () => {
       const response = await fetch(`/api/admin/structures?limit=${limit}&skip=${skip}`)
@@ -65,7 +67,7 @@ export default function Structures() {
               </div>
             </div>
           </div>
-          <ButtonGroup align="center">
+          <ButtonGroup align="center" isInlineFrom="xs">
             <Button onClick={() => setSkip(skip + limit)}>Voir plus</Button>
           </ButtonGroup>
         </>

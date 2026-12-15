@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto"
 
 import type { InvitationCode } from "../commons/types/vintages.ts"
+import { SPACE_TYPE, type SpaceType } from "../commons/types/spaces.ts"
 
 function getNewCode(longueur = 8) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -13,12 +14,12 @@ function getNewCode(longueur = 8) {
 
 async function generateInvitationCodes(exists: (value: string) => Promise<boolean>): Promise<InvitationCode[]> {
   const codes: InvitationCode[] = []
-  for (const spaceType of ["respondent", "supervisor1", "supervisor2"] as const) {
+  for (const spaceType of SPACE_TYPE.map((type) => type.key)) {
     let value: string
     do {
       value = getNewCode()
     } while (codes.some((code) => code.value === value) || (await exists(value)))
-    codes.push({ value, spaceType, closedAt: null, closedBy: null })
+    codes.push({ closedAt: null, closedBy: null, spaceType, value })
   }
   return codes
 }

@@ -11,17 +11,10 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { Space, SpaceNew, SpaceType } from "../../../../../../../../../server/src/commons/types/spaces"
+import { SPACE_TYPE, type Space, type SpaceNew, type SpaceType } from "../../../../../../../../../server/src/commons/types/spaces"
 import type { Structure } from "../../../../../../../../../server/src/commons/types/structures"
 import Loader from "../../../../../../../components/loader"
 import SearchableSelect from "../../../../../../../components/select"
-
-const SPACE_TYPE = [
-  { key: "response", label: "Répondant" },
-  { key: "supervision_s", label: "Superviseur de niveau 1" },
-  { key: "supervision_v", label: "Superviseur de niveau 2" },
-  { key: "admin", label: "Administrateur" },
-]
 
 type SpaceForm = Omit<SpaceNew, 'closedAt' | 'vintageId'> & {
   closedAt: string
@@ -30,7 +23,7 @@ type SpaceForm = Omit<SpaceNew, 'closedAt' | 'vintageId'> & {
 
 export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?: () => void, s?: Space }) {
   const { campaignId, vintageId } = useParams()
-  const defaultSpace: SpaceForm = { closedAt: new Date().toISOString().slice(0, 16), supervisors: [], structureId: "", type: "response", vintageId: vintageId ?? "" }
+  const defaultSpace: SpaceForm = { closedAt: new Date().toISOString().slice(0, 16), supervisors: [], structureId: "", type: "respondent", vintageId: vintageId ?? "" }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
   const [space, setSpace] = useState<SpaceForm>(s ?? defaultSpace)

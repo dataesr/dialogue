@@ -18,25 +18,18 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { Space, SpaceLight } from "../../../../../../../../../server/src/commons/types/spaces"
+import { SPACE_TYPE, type Space, type SpaceLight } from "../../../../../../../../../server/src/commons/types/spaces"
 import type { Structure } from "../../../../../../../../../server/src/commons/types/structures"
 import Loader from "../../../../../../../components/loader"
 import SpaceForm from "./form"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
 
-const SPACE_TYPE = [
-  { key: "response", label: "Répondant" },
-  { key: "supervision_s", label: "Superviseur niveau 1" },
-  { key: "supervision_v", label: "Superviseur niveau 2" },
-  { key: "admin", label: "Administrateur" },
-]
-
 export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [isOpenSupervisors, setIsOpenSupervisors] = useState<boolean>(false)
   const [selectedSpace, setSelectedSpace] = useState<Space | undefined>()
-  const [supervisorStatus, setSupervisorStatus] = useState("supervision_s")
+  const [supervisorStatus, setSupervisorStatus] = useState("supervisor1")
   const queryClient = useQueryClient()
   const { campaignId, vintageId } = useParams()
 
@@ -126,8 +119,9 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                 onChange={(event) => setSupervisorStatus(event as string)}
                 value={supervisorStatus}
               >
-                <SelectOption key="supervision_s">Superviseur de niveau 1</SelectOption>
-                <SelectOption key="supervision_v">Superviseur de niveau 2</SelectOption>
+                {SPACE_TYPE
+                  .filter((type) => type.isSupervisor)
+                  .map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
               </Select>
               <ul>
                 {(structures as Structure[]).map((structure) =>

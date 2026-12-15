@@ -2,14 +2,20 @@ import type { ObjectId } from "mongodb"
 
 import type { Structure } from "./structure.ts"
 
-type SupervisorType = "supervision_s" | "supervision_v"
+type SupervisorType = "supervisor1" | "supervisor2"
 
 interface Supervisor {
   structureId: string
   type: SupervisorType
 }
 
-export type SpaceType = "response" | "supervision_s" | "supervision_v" | "admin"
+export const SPACE_TYPE = [
+  { isSupervisor: false, key: "respondent", label: "Répondant" },
+  { isSupervisor: true, key: "supervisor1", label: "Superviseur de niveau 1" },
+  { isSupervisor: true, key: "supervisor2", label: "Superviseur de niveau 2" },
+]
+
+export type SpaceType = "respondent" | "supervisor1" | "supervisor2"
 
 export interface Space {
   _id: ObjectId

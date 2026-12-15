@@ -1,7 +1,7 @@
 import type { ObjectId } from "mongodb"
 
 import type { Form } from "./forms.ts"
-import type { Space } from "./spaces.ts"
+import type { Space, SpaceType } from "./spaces.ts"
 
 export type VintageStatus = "draft" | "test" | "published" | "closed" | "archived"
 
@@ -13,9 +13,9 @@ export interface VintageForm {
 type AffiliationType = "invitationCode+email" | "email"
 
 export interface InvitationCode {
-  value: string
-  spaceType: "respondent" | "supervisor1" | "supervisor2"
   closedAt: Date | null
+  value: string
+  spaceType: SpaceType
   closedBy: string | null
 }
 

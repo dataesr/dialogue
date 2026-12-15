@@ -2,10 +2,9 @@ import { Alert, Button, Col, Container, Modal, ModalContent, ModalTitle, Row, Ta
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
-import FormEditor from "./form"
+import type { Form } from "../../../../../server/src/commons/types/forms"
 import Loader from "../../../components/loader"
-
-import type { Form } from "../../../../../server/src/types/forms"
+import FormEditor from "./form"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
 

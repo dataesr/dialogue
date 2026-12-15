@@ -1,7 +1,7 @@
 import { Alert, Button, ButtonGroup, Tag, TagGroup, TextArea, TextInput } from "@dataesr/dsfr-plus"
 import { useState } from "react"
 
-import type { FormNew } from "../../../../../server/src/types/forms"
+import type { FormNew } from "../../../../../server/src/commons/types/forms"
 
 export default function FormEditor({ afterSubmit }: { afterSubmit: () => void }) {
   const [name, setName] = useState("")

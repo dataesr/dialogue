@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { ObjectId } from "mongodb"
 
-import type { Space, SpaceNew } from "../../../../../commons/types/space.ts"
+import type { Space, SpaceNew } from "../../../../../commons/types/spaces.ts"
 import { auditedCollection as audit } from "../../../../../services/auditedCollection.ts"
 import { db } from "../../../../../services/mongo.ts"
 

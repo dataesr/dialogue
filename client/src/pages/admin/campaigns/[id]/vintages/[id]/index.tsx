@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Form } from "../../../../../../../../server/src/commons/types/forms"
-import type { VintageWithForms } from "../../../../../../../../server/src/commons/types/vintage"
+import type { VintageWithForms } from "../../../../../../../../server/src/commons/types/vintages"
 import Loader from "../../../../../../components/loader"
 import VintageFormComponent from "../form"
 import Forms from "./forms"

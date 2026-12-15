@@ -9,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { Campaign, CampaignValidation } from "../../../../../../server/src/commons/types/campaign"
+import type { Campaign, CampaignValidation } from "../../../../../../server/src/commons/types/campaigns"
 import Loader from "../../../../components/loader"
 import CampaignForm from "../form"
 import Vintages from "./vintages"

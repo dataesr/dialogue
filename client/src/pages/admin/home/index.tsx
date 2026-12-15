@@ -1,7 +1,7 @@
 import { Alert, Col, Row, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery } from "@tanstack/react-query"
 
-import type { CampaignLight } from "../../../../../server/src/commons/types/campaign"
+import type { CampaignLight } from "../../../../../server/src/commons/types/campaigns"
 import Loader from "../../../components/loader"
 
 const CAMPAIGN_VALIDATIONS = [

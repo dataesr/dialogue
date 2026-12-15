@@ -1,7 +1,7 @@
 import type { ObjectId } from "mongodb"
 
 import type { Form } from "./forms.ts"
-import type { Space } from "./space.ts"
+import type { Space } from "./spaces.ts"
 
 export type VintageStatus = "draft" | "test" | "published" | "closed" | "archived"
 

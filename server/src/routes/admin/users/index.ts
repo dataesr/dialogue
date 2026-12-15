@@ -1,6 +1,6 @@
 import { Router } from "express"
 
-import type { UserNew } from "../../../commons/types/user.ts"
+import type { UserNew } from "../../../commons/types/users.ts"
 import { auditedCollection as audit } from "../../../services/auditedCollection.ts"
 import { db } from "../../../services/mongo.ts"
 

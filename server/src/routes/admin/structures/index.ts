@@ -1,8 +1,8 @@
 import { Router } from "express"
 
 import { STRUCTURES_PER_PAGE } from "../../../commons/const.ts"
+import type { Structure } from "../../../commons/types/structures.ts"
 import { db } from "../../../services/mongo.ts"
-import type { Structure } from "../../../types/structure.ts"
 
 const { PAYSAGE_API_KEY, PAYSAGE_API_URL } = process.env
 

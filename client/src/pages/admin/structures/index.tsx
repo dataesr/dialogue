@@ -10,7 +10,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
 import { STRUCTURES_PER_PAGE } from "../../../../../server/src/commons/const"
-import type { Structure } from "../../../../../server/src/commons/types/structure"
+import type { Structure } from "../../../../../server/src/commons/types/structures"
 import Loader from "../../../components/loader"
 
 const { VITE_PAYSAGE_URL } = import.meta.env

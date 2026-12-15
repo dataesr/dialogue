@@ -1,9 +1,9 @@
 import { Router } from "express"
 import { MongoServerError, ObjectId } from "mongodb"
 
+import type { InvitationCode, Vintage, VintageForm, VintageNew } from "../../../../commons/types/vintages.ts"
 import { auditedCollection as audit } from "../../../../services/auditedCollection.ts"
 import { db } from "../../../../services/mongo.ts"
-import type { InvitationCode, Vintage, VintageForm, VintageNew } from "../../../../types/vintage.ts"
 import { generateInvitationCodes } from "../../../../utils/invitation-code.ts"
 import stagesRoutes from "./spaces/index.ts"
 

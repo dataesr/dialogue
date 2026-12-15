@@ -11,8 +11,8 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { Space, SpaceNew, SpaceType } from "../../../../../../../../../commons/types/space"
-import type { Structure } from "../../../../../../../../../commons/types/structure"
+import type { Space, SpaceNew, SpaceType } from "../../../../../../../../../server/src/commons/types/space"
+import type { Structure } from "../../../../../../../../../server/src/commons/types/structure"
 import Loader from "../../../../../../../components/loader"
 import SearchableSelect from "../../../../../../../components/select"
 

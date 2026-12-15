@@ -3,7 +3,7 @@ import express, { type Express } from "express"
 import { createRemoteJWKSet, jwtVerify } from "jose"
 import path from "path"
 
-import { APP_NAME } from "../commons/const.ts"
+import { APP_NAME } from "./src/commons/const.ts"
 import router from "./src/router.ts"
 import { runWithContext } from "./src/services/auditContext.ts"
 import { db } from "./src/services/mongo.ts"

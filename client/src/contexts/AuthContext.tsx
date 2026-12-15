@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { createContext } from "react"
 
-import { APP_NAME } from "../../../commons/const"
+import { APP_NAME } from "../../../server/src/commons/const"
 
 const { VITE_SSO_URL } = import.meta.env
 

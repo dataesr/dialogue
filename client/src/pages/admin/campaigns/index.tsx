@@ -12,7 +12,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
-import type { CampaignLight, CampaignValidation } from "../../../../../commons/types/campaign"
+import type { CampaignLight, CampaignValidation } from "../../../../../server/src/commons/types/campaign"
 import Loader from "../../../components/loader"
 import CampaignForm from "./form"
 

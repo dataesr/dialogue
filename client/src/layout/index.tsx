@@ -15,7 +15,7 @@ import {
 import { useContext } from "react"
 import { Outlet, useLocation } from "react-router-dom"
 
-import { APP_NAME } from "../../../commons/const"
+import { APP_NAME } from "../../../server/src/commons/const"
 import { AuthContext } from "../contexts/AuthContext"
 import { capitalize } from "../utils/index"
 

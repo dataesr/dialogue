@@ -18,8 +18,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { Space, SpaceLight } from "../../../../../../../../../commons/types/space"
-import type { Structure } from "../../../../../../../../../commons/types/structure"
+import type { Space, SpaceLight } from "../../../../../../../../../server/src/commons/types/space"
+import type { Structure } from "../../../../../../../../../server/src/commons/types/structure"
 import Loader from "../../../../../../../components/loader"
 import SpaceForm from "./form"
 

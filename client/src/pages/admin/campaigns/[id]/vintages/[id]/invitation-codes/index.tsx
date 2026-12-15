@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import type { InvitationCode } from "../../../../../../../../../commons/types/vintage"
+import type { InvitationCode } from "../../../../../../../../../server/src/commons/types/vintage"
 
 const spaceTypes: Record<InvitationCode["spaceType"], string> = {
   respondent: "Répondant",

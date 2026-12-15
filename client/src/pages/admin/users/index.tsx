@@ -1,7 +1,7 @@
 import { Title } from "@dataesr/dsfr-plus"
 import { useQuery } from "@tanstack/react-query"
 
-import type { User } from "../../../../../commons/types/user"
+import type { User } from "../../../../../server/src/commons/types/user"
 import Loader from "../../../components/loader"
 
 export default function Users() {

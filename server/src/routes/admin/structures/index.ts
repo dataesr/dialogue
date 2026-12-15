@@ -1,6 +1,6 @@
 import { Router } from "express"
 
-import { STRUCTURES_PER_PAGE } from "../../../../../commons/const.ts"
+import { STRUCTURES_PER_PAGE } from "../../../commons/const.ts"
 import { db } from "../../../services/mongo.ts"
 import type { Structure } from "../../../types/structure.ts"
 

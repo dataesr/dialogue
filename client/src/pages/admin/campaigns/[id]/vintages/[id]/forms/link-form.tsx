@@ -1,4 +1,4 @@
-import { Alert, Button, Col, Container, Modal, ModalContent, ModalTitle, Row, Text, TextInput } from "@dataesr/dsfr-plus"
+import { Alert, Button, Col, Container, Modal, ModalContent, ModalTitle, Row, Tag, TagGroup, Text, TextInput } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
@@ -45,7 +45,7 @@ export default function LinkForm() {
 
   return (
     <>
-      <Button size="sm" onClick={() => setIsOpen(true)}>
+      <Button size="sm" onClick={() => setIsOpen(true)} icon="add-line">
         Ajouter un formulaire au millésime
       </Button>
       <Modal isOpen={isOpen} hide={() => setIsOpen(false)} size="lg">
@@ -65,25 +65,49 @@ export default function LinkForm() {
                 <Col>
                   {linkError && <Alert description="Erreur lors de la liaison du formulaire" variant="error" />}
                   {isError && <Alert description="Erreur au chargement des formulaires" variant="error" />}
-                  {!isError && isLoading && <><Text>Chargement des formulaires</Text><Loader /></>}
+                  {!isError && isLoading && (
+                    <>
+                      <Text>Chargement des formulaires</Text>
+                      <Loader />
+                    </>
+                  )}
                   {!isError && !isLoading && filteredForms.length === 0 && (
                     <Text>
                       <i>Aucun résultat</i>
                     </Text>
                   )}
                   {!isError && !isLoading && filteredForms.length > 0 && (
-                    <ul>
+                    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                       {filteredForms.map((form) => (
-                        <li key={form._id}>
-                          <strong>{form.name}</strong>
-                          <Text>
-                            <i>{form.description}</i>
-                          </Text>
-                          <div>
-                            <Button size="sm" color="brown-cafe-creme" onClick={() => linkForm(form._id)}>
-                              Lier ce formulaire
-                            </Button>
+                        <li
+                          key={form._id}
+                          style={{
+                            alignItems: "flex-end",
+                            backgroundColor: "var(--background-alt-grey)",
+                            border: "1px solid var(--border-default-grey)",
+                            borderRadius: "0.25rem",
+                            display: "flex",
+                            gap: "1rem",
+                            justifyContent: "space-between",
+                            marginBottom: "0.5rem",
+                            padding: "0.75rem",
+                          }}
+                        >
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <strong>{form.name}</strong>
+                            <span style={{ marginLeft: "0.5rem" }}>- {form._id}</span>
+                            <Text size="sm">{form.description}</Text>
+                            <TagGroup>
+                              {form.tags?.map((tag) => (
+                                <Tag key={tag} color="green-emeraude">
+                                  {tag}
+                                </Tag>
+                              ))}
+                            </TagGroup>
                           </div>
+                          <Button size="sm" variant="secondary" onClick={() => linkForm(form._id)}>
+                            Lier ce formulaire
+                          </Button>
                         </li>
                       ))}
                     </ul>

@@ -67,7 +67,7 @@ export default function Structures() {
               </div>
             </div>
           </div>
-          <ButtonGroup align="center" isInlineFrom="xs">
+          <ButtonGroup align="center" isInlineFrom="sm" size="sm">
             <Button onClick={() => setSkip(skip + limit)}>Voir plus</Button>
           </ButtonGroup>
         </>

@@ -55,12 +55,20 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
                   <tbody>
                     {codes.map((code) => (
                       <tr key={code.value}>
-                        <td>{spaceTypes[code.spaceType]}</td>
-                        <td>{code.value}</td>
+                        <td>
+                          <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>
+                            {spaceTypes[code.spaceType]}
+                          </Text>
+                        </td>
+                        <td>
+                          <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>
+                            {code.value}
+                          </Text>
+                        </td>
                         <td>
                           {!code.closedAt && (
                             <ButtonGroup align="right" isInlineFrom="sm" size="sm">
-                              <Button disabled={Boolean(revoking)} onClick={() => revokeCode(code.value)} size="sm" variant="secondary" color="error">
+                              <Button color="error" disabled={Boolean(revoking)} onClick={() => revokeCode(code.value)} variant="secondary">
                                 Révoquer
                               </Button>
                             </ButtonGroup>

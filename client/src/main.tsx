@@ -7,6 +7,8 @@ import { BrowserRouter, Link } from "react-router-dom"
 import { AuthProvider } from "./contexts/AuthContext.tsx"
 import Router from "./router.tsx"
 
+import "./styles.scss"
+
 const queryClient = new QueryClient()
 
 type RouterLinkProps = {
@@ -28,8 +30,8 @@ createRoot(document.getElementById('root')!).render(
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <DSFRConfig
-            routerComponent={RouterLink}
             extendOptionalFieldsLabelsWith={null}
+            routerComponent={RouterLink}
           >
             <Router />
           </DSFRConfig>

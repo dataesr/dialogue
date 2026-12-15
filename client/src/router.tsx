@@ -9,9 +9,9 @@ import Builder from "./pages/admin/builder"
 import Campaigns from "./pages/admin/campaigns"
 import Campaign from "./pages/admin/campaigns/[id]"
 import Vintage from "./pages/admin/campaigns/[id]/vintages/[id]"
+import Forms from "./pages/admin/forms"
 import Structures from "./pages/admin/structures"
 import Users from "./pages/admin/users"
-import Forms from "./pages/admin/forms"
 
 export default function Router() {
   const context = useContext(AuthContext)

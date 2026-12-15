@@ -106,7 +106,7 @@ export default function CampaignForm({ afterSubmit = () => { }, c }: { afterSubm
       >
         {CAMPAIGN_VALIDATIONS.map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
       </Select>
-      <ButtonGroup align="right" isInlineFrom="xs">
+      <ButtonGroup align="right" isInlineFrom="sm" size="sm">
         {c && <Button color="error" onClick={handleDelete}>Supprimer</Button>}
         <Button type="submit">Valider</Button>
       </ButtonGroup>

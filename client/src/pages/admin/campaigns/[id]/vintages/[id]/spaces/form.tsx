@@ -135,7 +135,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
             type="datetime-local"
             value={(space?.closedAt ?? new Date())?.toString() ?? ""}
           />
-          <ButtonGroup isInlineFrom="xs" align="right">
+          <ButtonGroup align="right" isInlineFrom="sm" size="sm">
             <Button type="submit">Valider</Button>
           </ButtonGroup>
         </form>

@@ -72,8 +72,8 @@ export default function FormEditor({ afterSubmit }: { afterSubmit: () => void })
         value={formJson}
       />
       {submitError && <Alert description="Erreur lors de la création du formulaire." variant="error" />}
-      <ButtonGroup align="right" isInlineFrom="xs">
-        <Button type="submit" disabled={isSubmitting} size="sm">
+      <ButtonGroup align="right" isInlineFrom="sm" size="sm">
+        <Button disabled={isSubmitting} type="submit">
           Valider
         </Button>
       </ButtonGroup>

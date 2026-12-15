@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Form } from "../../../../../../../../../server/src/commons/types/forms"
+import CopyButton from "../../../../../../../components/copy-button"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string; order?: number }
 
@@ -97,6 +98,7 @@ export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
                           #
                         </th>
                         <th>Nom du formulaire</th>
+                        <th>Id</th>
                         <th />
                       </tr>
                     </thead>
@@ -115,15 +117,12 @@ export default function LinkedForms({ forms }: { forms: FormListItem[] }) {
                         >
                           <td>{sortedForms.indexOf(form) + 1}</td>
                           <td>{form.name}</td>
+                          <td>
+                            {form._id}
+                            <CopyButton text={form._id} />
+                          </td>
                           <td style={{ textAlign: "right" }}>
-                            <Button
-                              size="sm"
-                              color="error"
-                              icon="delete-bin-line"
-                              title="Supprimer"
-                              variant="secondary"
-                              onClick={() => deleteForm(form._id)}
-                            />
+                            <Button size="sm" color="error" icon="delete-bin-line" title="Supprimer" variant="secondary" onClick={() => deleteForm(form._id)} />
                           </td>
                         </tr>
                       ))}

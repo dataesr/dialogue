@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { InvitationCode } from "../../../../../../../../../server/src/commons/types/vintage"
+import CopyButton from "../../../../../../../components/copy-button"
 
 const spaceTypes: Record<InvitationCode["spaceType"], string> = {
   respondent: "Répondant",
@@ -56,13 +57,12 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
                     {codes.map((code) => (
                       <tr key={code.value}>
                         <td>
-                          <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>
-                            {spaceTypes[code.spaceType]}
-                          </Text>
+                          <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>{spaceTypes[code.spaceType]}</Text>
                         </td>
                         <td>
                           <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>
                             {code.value}
+                            <CopyButton text={code.value} />
                           </Text>
                         </td>
                         <td>

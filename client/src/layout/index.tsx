@@ -53,6 +53,9 @@ export default function Layout() {
           }
         >
           <Link current={pathname === "/"} href="/">
+            Accueil
+          </Link>
+          <Link current={pathname === "/campagnes"} href="/campagnes">
             Campagnes
           </Link>
           <Link current={pathname === "/utilisateurs"} href="/utilisateurs">

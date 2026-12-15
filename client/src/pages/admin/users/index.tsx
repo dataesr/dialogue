@@ -34,6 +34,7 @@ export default function Users() {
                     <th>Nom</th>
                     <th>Email</th>
                     <th>Rôle</th>
+                    <th>Statut</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -58,6 +59,7 @@ export default function Users() {
                         <td>{user?.lastName}</td>
                         <td>{user?.email}</td>
                         <td>{user?.role}</td>
+                        <td>{user?.isActive ? "Actif" : "Inactif"}</td>
                       </tr>
                     ))}
                   {!isLoading && users?.length === 0 && (

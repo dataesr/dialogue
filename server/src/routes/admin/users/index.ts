@@ -1,8 +1,8 @@
 import { Router } from "express"
 
+import type { UserNew } from "../../../commons/types/user.ts"
 import { auditedCollection as audit } from "../../../services/auditedCollection.ts"
 import { db } from "../../../services/mongo.ts"
-import type { UserNew } from "../../../types/user.ts"
 
 const router = Router()
 const collection = "users"
@@ -20,11 +20,11 @@ router
   })
   .post(async (req, res) => {
     const user: UserNew = {
-      email: req.body.email,
-      firstName: req.body.firstName,
+      email: req?.user?.email,
+      firstName: req?.user?.firstName,
       isActive: true,
-      lastName: req.body.lastName,
-      role: "reader",
+      lastName: req?.user?.lastName,
+      role: req?.user?.role === "admin" ? "admin" : "reader",
     }
     const response = await auditedCollection.insertOne(user)
     res.status(201).json({

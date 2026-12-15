@@ -1,6 +1,6 @@
 import type { ObjectId } from "mongodb"
 
-type UserRole = "reader" | "respondent" | "respondent plus" | "validator"
+type UserRole = "reader" | "respondent" | "respondent plus" | "validator" | "admin"
 
 export interface User {
   _id: ObjectId

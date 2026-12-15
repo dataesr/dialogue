@@ -10,6 +10,7 @@ import Campaigns from "./pages/admin/campaigns"
 import Campaign from "./pages/admin/campaigns/[id]"
 import Vintage from "./pages/admin/campaigns/[id]/vintages/[id]"
 import Forms from "./pages/admin/forms"
+import Home from "./pages/admin/home"
 import Structures from "./pages/admin/structures"
 import Users from "./pages/admin/users"
 
@@ -38,14 +39,15 @@ export default function Router() {
   ) : (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Campaigns />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/campagnes" element={<Campaigns />} />
         <Route path="/campagnes/:campaignId" element={<Campaign />} />
         <Route path="/campagnes/:campaignId/millesimes/:vintageId" element={<Vintage />} />
         <Route path="/etablissements" element={<Structures />} />
         <Route path="/formulaire" element={<Builder />} />
+        <Route path="/formulaires" element={<Forms />} />
         <Route path="/logs" element={<Logs />} />
         <Route path="/utilisateurs" element={<Users />} />
-        <Route path="/formulaires" element={<Forms />} />
       </Route>
     </Routes>
   )

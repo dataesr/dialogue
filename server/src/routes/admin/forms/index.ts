@@ -1,8 +1,8 @@
 import { Router } from "express"
 
+import type { FormNew } from "../../../commons/types/forms.ts"
 import { auditedCollection as audit } from "../../../services/auditedCollection.ts"
 import { db } from "../../../services/mongo.ts"
-import type { FormNew } from "../../../types/forms.ts"
 
 const router = Router()
 const collection = "forms"

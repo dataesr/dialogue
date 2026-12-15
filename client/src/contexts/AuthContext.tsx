@@ -39,12 +39,6 @@ export const AuthProvider = ({ children }) => {
         if (user && user.aud.includes(APP_NAME) && users.length === 0) {
           dialogRole = user?.role === "admin" ? "admin" : dialogRole
           await fetch("/api/admin/users", {
-            body: JSON.stringify({
-              email: user.email,
-              firstName: user.firstName,
-              lastName: user.lastName,
-              role: dialogRole,
-            }),
             headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
             method: "POST",
           })

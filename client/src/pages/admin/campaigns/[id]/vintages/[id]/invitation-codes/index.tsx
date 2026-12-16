@@ -12,7 +12,9 @@ const spaceTypes: Record<InvitationCode["spaceType"], string> = {
   supervisor2: "Supervisor niveau 2",
 }
 
-export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) {
+export type InvitationCodeDisplay = InvitationCode & { closedByName?: string | null }
+
+export default function InvitationCodes({ codes }: { codes: InvitationCodeDisplay[] }) {
   const { campaignId, vintageId } = useParams()
   const queryClient = useQueryClient()
   const [revoking, setRevoking] = useState<string>()
@@ -22,11 +24,13 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
     setRevoking(value)
     setError(false)
     try {
-      const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/codes/${encodeURIComponent(value)}/revoke`, {
+      const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/codes/${encodeURIComponent(value)}`, {
         method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revoke" }),
       })
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
-      await queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+      await queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] }) // Attention, la clé doit être identique à la query de l'appelant
     } catch (error) {
       console.error("Erreur lors de la révocation du code d'invitation", error)
       setError(true)
@@ -50,11 +54,12 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
                     <tr>
                       <th>Type d'espace</th>
                       <th>Code</th>
-                      <th></th>
+                      <th>Révocation</th>
+                      <th />
                     </tr>
                   </thead>
                   <tbody>
-                    {codes.map((code) => (
+                    {[...codes].sort((a, b) => spaceTypes[a.spaceType].localeCompare(spaceTypes[b.spaceType], "fr")).map((code) => (
                       <tr key={code.value}>
                         <td>
                           <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>{spaceTypes[code.spaceType]}</Text>
@@ -64,6 +69,9 @@ export default function InvitationCodes({ codes }: { codes: InvitationCode[] }) 
                             {code.value}
                             <CopyButton text={code.value} />
                           </Text>
+                        </td>
+                        <td>
+                          {code.closedAt ? `${code.closedAt.toLocaleString("fr-FR")} par ${code.closedByName || "Utilisateur inconnu"}` : ""}
                         </td>
                         <td>
                           {!code.closedAt && (

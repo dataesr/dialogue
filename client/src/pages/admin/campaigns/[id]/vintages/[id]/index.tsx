@@ -9,10 +9,17 @@ import Loader from "../../../../../../components/loader"
 import VintageFormComponent from "../form"
 import Forms from "./forms"
 import InvitationCodes from "./invitation-codes"
+import type { InvitationCodeDisplay } from "./invitation-codes"
 import Spaces from "./spaces"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
-type VintageData = Omit<VintageWithForms, "forms"> & { forms: FormListItem[] }
+type VintageData = Omit<VintageWithForms, "codes" | "forms"> & {
+  codes?: InvitationCodeDisplay[]
+  forms: FormListItem[]
+}
+type VintageResponse = Omit<VintageData, "codes"> & {
+  codes?: (Omit<InvitationCodeDisplay, "closedAt"> & { closedAt: string | null })[]
+}
 
 export default function Vintage() {
   const { campaignId, vintageId } = useParams()
@@ -24,8 +31,11 @@ export default function Vintage() {
     queryFn: async () => {
       const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}`)
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
-      const _vintage = await response.json()
-      setVintage(_vintage)
+      const _vintage: VintageResponse = await response.json()
+      setVintage({
+        ..._vintage,
+        codes: _vintage.codes?.map((code) => ({ ...code, closedAt: code.closedAt ? new Date(code.closedAt) : null })),
+      })
       return ""
     },
   })

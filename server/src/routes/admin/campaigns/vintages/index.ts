@@ -4,7 +4,8 @@ import { MongoServerError, ObjectId } from "mongodb"
 import type { InvitationCode, Vintage, VintageForm, VintageNew } from "../../../../commons/types/vintages.ts"
 import { auditedCollection as audit } from "../../../../services/auditedCollection.ts"
 import { db } from "../../../../services/mongo.ts"
-import { generateInvitationCodes } from "../../../../utils/invitation-code.ts"
+import { generateInvitationCodes } from "./codes/utils/invitation-code.ts"
+import codesRoutes from "./codes/index.ts"
 import stagesRoutes from "./spaces/index.ts"
 
 const router = Router()
@@ -27,9 +28,12 @@ router
     const campaignId = new ObjectId(req.params.campaignId)
     let filters = { campaignId }
     if (req?.user?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains:req?.user?.domains }).toArray()
+      const structures = await db.collection("structures").find({ domains: req?.user?.domains }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
-      const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
+      const spaces = await db
+        .collection("spaces")
+        .find({ structureId: { $in: structuresIds } })
+        .toArray()
       const vintagesIds = spaces.map((space) => space.vintageId)
       filters = { ...filters, _id: { $in: vintagesIds } }
     }
@@ -232,6 +236,23 @@ router
       ])
       .toArray()
     if (response.length === 0) return res.status(404).json({ message: `No vintage found with id ${_id}` })
+    const codes: InvitationCode[] = response[0].codes ?? []
+    const userIds = [
+      ...new Set(
+        codes.flatMap((code) => {
+          const id = code.closedBy?.toString()
+          return id && ObjectId.isValid(id) ? [id] : []
+        }),
+      ),
+    ]
+    if (userIds.length > 0) {
+      const users = await db
+        .collection("users")
+        .find({ _id: { $in: userIds.map((id) => new ObjectId(id)) } }, { projection: { firstName: 1, lastName: 1 } })
+        .toArray()
+      const names = new Map(users.map((user) => [user._id.toString(), [user.firstName, user.lastName].filter(Boolean).join(" ")]))
+      response[0].codes = codes.map((code) => ({ ...code, closedByName: code.closedBy ? names.get(code.closedBy.toString()) || null : null }))
+    }
     res.status(200).json(response[0])
   })
   .patch(async (req, res) => {
@@ -253,60 +274,6 @@ router
       message: `Vintage deleted. Number of vintages deleted: ${response?.deletedCount}`,
     })
   })
-
-router.route(`${prefix}/:vintageId/codes/:code/close`).patch(async (req, res) => {
-  const _id = new ObjectId(req.params.vintageId)
-  const campaignId = new ObjectId(req.params.campaignId)
-  const userId = req.user?.id
-  if (!userId) return res.status(401).json({ message: "Authentication required" })
-  const response = await strictAuditedCollection.updateOne({ _id, campaignId, codes: { $elemMatch: { value: req.params.code, closedAt: null } } }, { $set: { "codes.$.closedAt": new Date(), "codes.$.closedBy": userId } })
-  if (!response) return res.status(404).json({ message: "Open invitation code not found" })
-  res.status(200).json({ message: "Invitation code closed" })
-})
-
-router.route(`${prefix}/:vintageId/codes/:code/revoke`).patch(async (req, res) => {
-  const _id = new ObjectId(req.params.vintageId)
-  const campaignId = new ObjectId(req.params.campaignId)
-  const userId = req.user?.id
-  if (!userId) return res.status(401).json({ message: "Authentication required" })
-
-  // Recherche du code actuel pour récupérer le type d'espace
-  const vintage = await db.collection(collection).findOne({ _id, campaignId }, { projection: { codes: 1 } })
-  if (!vintage) return res.status(404).json({ message: "Vintage not found" })
-  const codeToRevoke = vintage.codes?.find((c: InvitationCode) => c.value === req.params.code && !c.closedAt)
-  if (!codeToRevoke) return res.status(404).json({ message: "Open invitation code not found" })
-
-  // Génération du nouveau code pour le meme type d'espace
-  let newCode: string | undefined
-  while (true) {
-    const generatedCodes = await generateInvitationCodes(codeExists)
-    newCode = generatedCodes.find((c) => c.spaceType === codeToRevoke.spaceType)?.value
-    if (newCode) break
-  }
-
-  // Fermeture de l'ancien code (on garde l'historique)
-  const closeResponse = await strictAuditedCollection.updateOne({ _id, campaignId, codes: { $elemMatch: { value: req.params.code, closedAt: null } } }, { $set: { "codes.$.closedAt": new Date(), "codes.$.closedBy": userId } })
-
-  if (!closeResponse) return res.status(404).json({ message: "Failed to close invitation code" })
-
-  // Ajout du nouveau code
-  const pushResponse = await strictAuditedCollection.updateOne(
-    { _id, campaignId },
-    {
-      $push: {
-        codes: {
-          value: newCode,
-          spaceType: codeToRevoke.spaceType,
-          closedAt: null,
-          closedBy: null,
-        },
-      } as any,
-    },
-  )
-
-  if (!pushResponse) return res.status(404).json({ message: "Failed to add new invitation code" })
-  res.status(200).json({ message: "Invitation code revoked and new code generated" })
-})
 
 const changeStream = db.collection(collection).watch([{ $match: { operationType: "delete" } }])
 changeStream.on("change", (next) => {
@@ -347,6 +314,7 @@ router
     res.status(200).json({ message: "Form unlinked" })
   })
 
+router.use(codesRoutes)
 router.use(stagesRoutes)
 
 export default router

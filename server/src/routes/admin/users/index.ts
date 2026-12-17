@@ -22,6 +22,7 @@ router
     const user: UserNew = {
       email: req?.user?.email,
       firstName: req?.user?.firstName,
+      id: req?.user?.id,
       isActive: true,
       lastName: req?.user?.lastName,
       role: req?.user?.role === "admin" ? "admin" : "reader",

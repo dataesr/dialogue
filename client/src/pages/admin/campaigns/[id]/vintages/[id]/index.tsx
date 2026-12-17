@@ -61,7 +61,7 @@ export default function Vintage() {
               <Title className="fr-my-3w">Millésime {vintage?.name}</Title>
               <Text className="fr-text-mention--grey" size="xs">
                 <i>
-                  Dernière modification le {String(vintage?.modifiedAt)} par {vintage?.modifiedBy}
+                  Dernière modification le {(new Date(vintage.modifiedAt)).toLocaleString("fr-FR").split(" ")[0]} par {vintage?.modifiedBy}
                 </i>
               </Text>
               <VintageFormComponent

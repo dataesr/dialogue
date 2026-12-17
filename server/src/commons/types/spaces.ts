@@ -1,6 +1,6 @@
 import type { ObjectId } from "mongodb"
 
-import type { Structure } from "./structure.ts"
+import type { Structure } from "./structures.ts"
 
 type SupervisorType = "supervisor1" | "supervisor2"
 

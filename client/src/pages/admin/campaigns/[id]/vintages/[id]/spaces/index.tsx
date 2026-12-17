@@ -183,7 +183,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                                 </Link>
                               </td>
                               <td>{SPACE_TYPE.find((item) => item.key === space.type)?.label ?? "Type inconnu"}</td>
-                              <td>{space.closedAt?.toString()}</td>
+                              <td>{space?.closedAt ? (new Date(space.closedAt))?.toLocaleString("fr-FR").split(" ")[0] : ""}</td>
                               <td>
                                 <ButtonGroup align="right" isInlineFrom="sm" size="sm">
                                   <Button

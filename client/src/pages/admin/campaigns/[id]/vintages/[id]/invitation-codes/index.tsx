@@ -71,7 +71,7 @@ export default function InvitationCodes({ codes }: { codes: InvitationCodeDispla
                           </Text>
                         </td>
                         <td>
-                          {code.closedAt ? `${code.closedAt.toLocaleString("fr-FR")} par ${code.closedByName || "Utilisateur inconnu"}` : ""}
+                          {code.closedAt ? `${code.closedAt.toLocaleString("fr-FR").split(" ")[0]} par ${code.closedByName || "Utilisateur inconnu"}` : ""}
                         </td>
                         <td>
                           {!code.closedAt && (

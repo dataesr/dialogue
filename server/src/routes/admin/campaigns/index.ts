@@ -2,6 +2,7 @@ import { Router } from "express"
 import { ObjectId } from "mongodb"
 
 import type { Campaign, CampaignNew } from "../../../commons/types/campaigns.ts"
+import { getContext } from "../../../services/auditContext.ts"
 import { auditedCollection as audit } from "../../../services/auditedCollection.ts"
 import { db } from "../../../services/mongo.ts"
 import vintagesRoutes from "./vintages/index.ts"
@@ -15,10 +16,11 @@ const vintagesAuditedCollection = audit(vintagesCollection)
 
 // /admin/campaigns
 router.route(prefix)
-  .get(async (req, res) => {
+  .get(async (_req, res) => {
+    const { userDomain, userRole } = getContext()
     let filters = {}
-    if (req?.user?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains: req?.user?.domains }).toArray()
+    if (userRole !== "admin") {
+      const structures = await db.collection("structures").find({ domains: userDomain }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
       const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
       const vintagesIds = spaces.map((space) => space.vintageId)

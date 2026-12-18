@@ -2,10 +2,11 @@ import { Router } from "express"
 import { MongoServerError, ObjectId } from "mongodb"
 
 import type { InvitationCode, Vintage, VintageForm, VintageNew } from "../../../../commons/types/vintages.ts"
+import { getContext } from "../../../../services/auditContext.ts"
 import { auditedCollection as audit } from "../../../../services/auditedCollection.ts"
 import { db } from "../../../../services/mongo.ts"
-import { generateInvitationCodes } from "./codes/utils/invitation-code.ts"
 import codesRoutes from "./codes/index.ts"
+import { generateInvitationCodes } from "./codes/utils/invitation-code.ts"
 import stagesRoutes from "./spaces/index.ts"
 
 const router = Router()
@@ -16,7 +17,7 @@ const strictAuditedCollection = audit(collection, { throwErrors: true })
 const spacesCollection = "spaces"
 const spacesAuditedCollection = audit(spacesCollection)
 
-// Creation d'un index pour gérer d'éventuel code identiques à la création
+// Création d'un index pour gérer d'éventuels codes identiques à la création
 await db.collection(collection).createIndex({ "codes.value": 1 }, { unique: true, partialFilterExpression: { "codes.value": { $type: "string" } } })
 const codeExists = async (value: string) => Boolean(await db.collection(collection).findOne({ "codes.value": value }, { projection: { _id: 1 } }))
 const isDuplicateCode = (error: unknown) => error instanceof MongoServerError && error.code === 11000 && Boolean(error.keyPattern?.["codes.value"]) // se bas esur l'index créé au dessus (grace à "unique")
@@ -25,10 +26,11 @@ const isDuplicateCode = (error: unknown) => error instanceof MongoServerError &&
 router
   .route(prefix)
   .get(async (req, res) => {
+    const { userDomain, userRole } = getContext()
     const campaignId = new ObjectId(req.params.campaignId)
     let filters = { campaignId }
-    if (req?.user?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains: req?.user?.domains }).toArray()
+    if (userRole !== "admin") {
+      const structures = await db.collection("structures").find({ domains: userDomain }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
       const spaces = await db
         .collection("spaces")

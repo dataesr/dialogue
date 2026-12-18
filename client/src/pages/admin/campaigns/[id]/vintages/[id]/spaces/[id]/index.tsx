@@ -1,15 +1,17 @@
-import { Alert, Breadcrumb, Col, Container, Link, Row, Text, Title } from "@dataesr/dsfr-plus"
+import { Alert, Breadcrumb, Col, Container, Link, Row, Select, SelectOption, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import { SPACE_TYPE } from "../../../../../../../../../../server/src/commons/types/spaces"
-import { USER_ROLE } from "../../../../../../../../../../server/src/commons/types/users"
+import { type UserRole, USER_ROLE } from "../../../../../../../../../../server/src/commons/types/users"
 import Loader from "../../../../../../../../components/loader"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
 
 export default function Space() {
   const { campaignId, vintageId, spaceId } = useParams()
+  const [message, setMessage] = useState()
 
   const { data: space, isError, isLoading } = useQuery({
     queryKey: ["campaigns", campaignId, "vintages", vintageId, "spaces", spaceId],
@@ -20,12 +22,24 @@ export default function Space() {
     }
   })
 
+  const setUserRole = async (authorisationId: string, role: UserRole) => {
+    const response = await fetch(`/api/admin/invitation-codes/authorisations/${authorisationId}`, {
+      body: JSON.stringify({ role }),
+      headers: { "Content-Type": "application/json" },
+      method: "PATCH",
+    })
+    const result = await response.json()
+    // TODO: Display message in a toaster instaed of an alert
+    setMessage(result.message)
+  }
+
   return (
     <Container fluid>
       {isError && <Alert description="Erreur au chargement de l'espace" variant="error" />}
       {!isError && isLoading && <><Text>Chargement de l'espace</Text><Loader /></>}
       {!isError && !isLoading && space && (
         <>
+          {message && <Alert description={message} variant="success" />}
           <Row>
             <Col xs={12} md={12}>
               <Breadcrumb>
@@ -76,7 +90,18 @@ export default function Space() {
                           {(space.authorisations ?? []).map((authorisation) => (
                             <tr key={authorisation._id}>
                               <td>{authorisation.firstName} {authorisation.lastName}</td>
-                              <td>{USER_ROLE.find((role) => role.key === authorisation.role).label}</td>
+                              <td>
+                                <Select
+                                  aria-label="Rôle"
+                                  disabledKeys={[]}
+                                  onChange={(event) => setUserRole(authorisation._id, event)}
+                                  value={authorisation.role}
+                                >
+                                  {USER_ROLE.map(({ key, label }) => (
+                                    <SelectOption key={key}>{label}</SelectOption>
+                                  ))}
+                                </Select>
+                              </td>
                             </tr>
                           ))}
                         </tbody>

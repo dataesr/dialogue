@@ -84,10 +84,7 @@ app.use(apiRoute, async (req, res, next) => {
     console.log("verified", verified)
     return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
   }
-  req.user = {
-    ...verified,
-    domains: verified?.email.split("@")?.[1]
-  }
+  req.user = verified
   const filters = verified?.email ? { email: verified.email } : {}
   const response = await db.collection("users").find(filters).toArray()
   if (response.length > 0) {
@@ -99,6 +96,7 @@ app.use(apiRoute, async (req, res, next) => {
 app.use(apiRoute, (req, _res, next) => {
   runWithContext(
     {
+      userDomain: req?.user?.email?.split("@")?.[1],
       userEmail: req?.user?.email,
       userId: req?._id,
       userName: `${req?.user?.firstName} ${req?.user?.lastName}`,

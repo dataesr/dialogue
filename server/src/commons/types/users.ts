@@ -8,7 +8,7 @@ export const USER_ROLE = [
   { key: "admin", label: "Administrateur" },
 ]
 
-type UserRole = "reader" | "contributor" | "contributor+" | "validator" | "admin"
+export type UserRole = "reader" | "contributor" | "contributor+" | "validator" | "admin"
 
 export interface User {
   _id: ObjectId

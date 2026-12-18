@@ -1,6 +1,21 @@
-const surveyJson = {    
-  "elements": [
-        { 
+const surveyJson = {
+  "title": "NPS Survey Question",
+  "logo": "https://surveyjs.io/Content/Images/examples/logo.png",
+  "logoHeight": "60px",
+  "completedHtml": "<h3>Thank you for your feedback</h3>",
+  "completedHtmlOnCondition": [
+    {
+      "html": "<h3>Thank you for your feedback</h3> <h4>We are glad that you love our product. Your ideas and suggestions will help us make it even better.</h4>"
+    },
+    {
+      "html": "<h3>Thank you for your feedback</h3> <h4>We are glad that you shared your ideas with us. They will help us make our product better.</h4>"
+    }
+  ],
+  "pages": [
+    {
+      "name": "page1",
+      "elements": [
+        {
           "type": "text",
           "name": "question2",
           "title": "Quel est votre nom ?"
@@ -36,13 +51,22 @@ const surveyJson = {
               "name": "column5",
               "title": "Revenus",
               "inputType": "number"
+            },
+            {
+              "name": "column6",
+              "title": "Total",
+              "cellType": "expression",
+              "totalType": "sum",
+              "totalFormat": "Coût total : {0}",
+              "totalCurrency": "EUR",
+              "expression": "sum({row.column1},{row.column2},{row.column3},{row.column4},{row.column5})"
             }
           ],
           "cellType": "text",
           "rows": [
             {
               "value": "row1",
-              "text": "Formation accréditée",
+              "text": "Formation accréditée"
             },
             {
               "value": "row2",
@@ -60,9 +84,7 @@ const surveyJson = {
               "value": "row5",
               "text": "Création et exploitation de plateformes scientifiques et technologiques"
             }
-          ],
-          "allowAddRows": false,
-          "rowCount": 5
+          ]
         },
         {
           "type": "file",
@@ -79,8 +101,10 @@ const surveyJson = {
           "acceptedCategories": [
             "document"
           ]
-        }     
-      ] 
+        }
+      ]
+    }
+  ]
 }
 
 export default surveyJson

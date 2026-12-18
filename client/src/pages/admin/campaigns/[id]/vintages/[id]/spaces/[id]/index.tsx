@@ -24,7 +24,7 @@ export default function Space() {
     <Container fluid>
       {isError && <Alert description="Erreur au chargement de l'espace" variant="error" />}
       {!isError && isLoading && <><Text>Chargement de l'espace</Text><Loader /></>}
-      {!isError && !isLoading && (
+      {!isError && !isLoading && space && (
         <>
           <Row>
             <Col xs={12} md={12}>
@@ -51,8 +51,10 @@ export default function Space() {
           <Row className="fr-mb-5w">
             <Col xs={12} md={12}>
               <Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">
-                {space?.structureName ?? space?.structureId}
+                Etablissement: {space?.structureName ?? space?.structureId}
               </Link>
+              <div>Type d'espace: {SPACE_TYPE.find((type) => type.key === space.type)?.label ?? "Type d'espace inconnu"}</div>
+              <div>Date de fermeture: {space?.closedAt ? ((new Date(space.closedAt)).toLocaleString("fr-FR").split(" ")[0]) : ""}</div>
             </Col>
           </Row>
 
@@ -75,6 +77,36 @@ export default function Space() {
                             <tr key={authorisation._id}>
                               <td>{authorisation.firstName} {authorisation.lastName}</td>
                               <td>{USER_ROLE.find((role) => role.key === authorisation.role).label}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Col>
+          </Row>
+
+          <Row className="fr-mb-5w">
+            <Col xs={12} md={12}>
+              <Text>Superviseurs</Text>
+              <div className="fr-table" id="table-0-component">
+                <div className="fr-table__wrapper">
+                  <div className="fr-table__container">
+                    <div className="fr-table__content">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Etablissement</th>
+                            <th>Type</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(space.supervisors ?? []).map((supervisor, supervisorIndex: number) => (
+                            <tr key={`${spaceId}-supervisor-${supervisorIndex}`}>
+                              <td>{space.supervisorsStructures.find((structure) => structure._id === supervisor.structureId)?.name ?? "Etablissement inconnu"}</td>
+                              <td>{supervisor.type}</td>
                             </tr>
                           ))}
                         </tbody>

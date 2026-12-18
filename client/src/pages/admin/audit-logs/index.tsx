@@ -177,7 +177,7 @@ export default function Logs() {
                           )}
                           {rows.map((log) => (
                             <tr key={String(log._id)}>
-                              <td>{new Date(log.timestamp).toLocaleString("fr-FR")}</td>
+                              <td>{new Date(log.timestamp).toLocaleString("fr-FR").split(" ")[0]}</td>
                               <td>{log.user}</td>
                               <td>
                                 <Badge color={log.action === "create" ? "success" : log.action === "update" ? "info" : "error"} size="sm">

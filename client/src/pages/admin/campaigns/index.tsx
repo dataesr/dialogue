@@ -104,7 +104,7 @@ export default function Campaigns() {
                       {(campaigns ?? []).map((campaign: CampaignLight) => (
                         <tr key={campaign._id.toString()}>
                           <td>
-                            <Link href={`./campagnes/${campaign._id}`}>{campaign.name}</Link>
+                            <Link href={`./${campaign._id}`}>{campaign.name}</Link>
                           </td>
                           <td>{campaign?.shortName}</td>
                           <td>{campaign?.tagline}</td>

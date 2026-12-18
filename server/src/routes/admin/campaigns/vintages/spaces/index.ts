@@ -107,6 +107,15 @@ router.route(`${prefix}/:spaceId`)
         },
       },
       {
+        $lookup: {
+          from: "structures",
+          localField: "supervisors.structureId",
+          foreignField: "_id",
+          as: "supervisorsStructures",
+          pipeline: [{ $project: { _id: 1, name: 1 } }],
+        },
+      },
+      {
         $project: {
           _id: 1,
           authorisations: 1,
@@ -118,6 +127,7 @@ router.route(`${prefix}/:spaceId`)
           structureId: 1,
           structureName: { $first: "$structure.name" },
           supervisors: 1,
+          supervisorsStructures: 1,
           type: 1,
           vintageId: 1,
           vintageName: "$vintage.name",

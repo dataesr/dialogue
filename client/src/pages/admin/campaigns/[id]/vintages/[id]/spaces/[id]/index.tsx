@@ -6,6 +6,7 @@ import { useParams } from "react-router-dom"
 import { SPACE_TYPE } from "../../../../../../../../../../server/src/commons/types/spaces"
 import { type UserRole, USER_ROLE } from "../../../../../../../../../../server/src/commons/types/users"
 import Loader from "../../../../../../../../components/loader"
+import Answers from "../../answers/index"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
 
@@ -140,6 +141,14 @@ export default function Space() {
                   </div>
                 </div>
               </div>
+            </Col>
+          </Row>
+
+          <Row className="fr-mb-5w">
+            <Col xs={12} md={12}>
+              <Text>Exports</Text>
+              <Answers/>
+              {/* Afficher les réponses */}
             </Col>
           </Row>
         </>

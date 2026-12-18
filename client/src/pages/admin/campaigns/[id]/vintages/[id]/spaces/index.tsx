@@ -23,8 +23,6 @@ import type { Structure } from "../../../../../../../../../server/src/commons/ty
 import Loader from "../../../../../../../components/loader"
 import SpaceForm from "./form"
 
-const { VITE_PAYSAGE_URL } = import.meta.env
-
 export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [isOpenSupervisors, setIsOpenSupervisors] = useState<boolean>(false)
@@ -178,7 +176,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                           {(spaces ?? []).map((space: SpaceLight) => (
                             <tr key={space._id.toString()}>
                               <td>
-                                <Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">
+                                <Link href={`./espaces/${space._id}`}>
                                   {space?.structure?.name ?? space?.structureId}
                                 </Link>
                               </td>

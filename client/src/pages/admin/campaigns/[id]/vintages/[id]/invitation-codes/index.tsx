@@ -62,16 +62,16 @@ export default function InvitationCodes({ codes }: { codes: InvitationCodeDispla
                     {[...codes].sort((a, b) => spaceTypes[a.spaceType].localeCompare(spaceTypes[b.spaceType], "fr")).map((code) => (
                       <tr key={code.value}>
                         <td>
-                          <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>{spaceTypes[code.spaceType]}</Text>
+                          <span className={code.closedAt ? "dialogue-text--disabled" : ""}>{spaceTypes[code.spaceType]}</span>
                         </td>
                         <td>
-                          <Text className={code.closedAt ? "dialogue-text--disabled" : ""}>
+                          <span className={code.closedAt ? "dialogue-text--disabled" : ""}>
                             {code.value}
                             <CopyButton text={code.value} />
-                          </Text>
+                          </span>
                         </td>
                         <td>
-                          {code.closedAt ? `${code.closedAt.toLocaleString("fr-FR").split(" ")[0]} par ${code.closedByName || "Utilisateur inconnu"}` : ""}
+                          {code.closedAt ? `${(new Date(code.closedAt)).toLocaleString("fr-FR").split(" ")[0]} par ${code.closedByName || "Utilisateur inconnu"}` : ""}
                         </td>
                         <td>
                           {!code.closedAt && (

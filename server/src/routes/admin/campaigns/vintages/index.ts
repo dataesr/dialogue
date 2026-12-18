@@ -206,22 +206,7 @@ router
         {
           $project: {
             _id: 1,
-            campaign: { $first: "$campaigns" },
-            codes: 1,
-            closesAt: 1,
-            forms: 1,
-            modifiedAt: 1,
-            modifiedBy: 1,
-            name: 1,
-            opensAt: 1,
-            spaces: 1,
-            status: 1,
-          },
-        },
-        {
-          $project: {
-            _id: 1,
-            campaignName: "$campaign.name",
+            campaignName: { $first: "$campaigns.name" },
             codes: 1,
             closesAt: 1,
             forms: 1,

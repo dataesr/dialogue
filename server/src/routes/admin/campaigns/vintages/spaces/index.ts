@@ -48,6 +48,76 @@ router.route(`${prefix}/:spaceId`)
     const response = await db.collection(collection).aggregate([
       { $match: { _id } },
       { $limit: 1 },
+      {
+        $lookup: {
+          from: "users",
+          localField: "modifiedBy",
+          foreignField: "_id",
+          as: "modifiedBy",
+          pipeline: [{
+            $project: {
+               _id: 0,
+              firstName: 1,
+              lastName: 1,
+            },
+          }],
+        },
+      },
+      {
+        $lookup: {
+          from: "vintages",
+          localField: "vintageId",
+          foreignField: "_id",
+          as: "vintage",
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          campaignId: { $first: "$vintage.campaignId" },
+          closedAt: 1,
+          modifiedAt: 1,
+          modifiedBy: { $first: "$modifiedBy" },
+          structureId: 1,
+          supervisors: 1,
+          type: 1,
+          vintageId: 1,
+          vintageName: { $first: "$vintage.name" },
+        },
+      },
+      {
+        $lookup: {
+          from: "campaigns",
+          localField: "campaignId",
+          foreignField: "_id",
+          as: "campaigns",
+        },
+      },
+      {
+        $lookup: {
+          from: "structures",
+          localField: "structureId",
+          foreignField: "paysageId",
+          as: "structures",
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          campaignId: 1,
+          campaigns: 1,
+          campaignName: { $first: "$campaigns.name" },
+          closedAt: 1,
+          modifiedAt: 1,
+          modifiedBy: 1,
+          structureId: 1,
+          structureName: { $first: "$structures.name" },
+          supervisors: 1,
+          type: 1,
+          vintageId: 1,
+          vintageName: 1,
+        },
+      },
     ])
       .toArray()
     if (response.length === 1) return res.status(200).json(response[0])

@@ -1,4 +1,4 @@
-import './styles.scss';
+import './styles.scss'
 
 export default function Loader() {
   return (
@@ -10,5 +10,5 @@ export default function Loader() {
         <div />
       </div>
     </div>
-  );
+  )
 }

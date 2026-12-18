@@ -1,6 +1,7 @@
 import {
   Button,
   Col,
+  Link,
   Modal,
   ModalContent,
   ModalTitle,
@@ -75,7 +76,7 @@ export default function Vintages({ vintages = [] }: { vintages: VintageLight[] }
                   {(vintages ?? []).map((vintage: VintageLight) => (
                     <tr key={vintage._id.toString()}>
                       <td>
-                        <a href={`./${campaignId}/millesimes/${vintage._id}`}>{vintage.name}</a>
+                        <Link href={`./${campaignId}/millesimes/${vintage._id}`}>{vintage.name}</Link>
                       </td>
                       <td>{VINTAGE_STATUS.find((item) => item.key === vintage.status)?.label ?? "Statut inconnu"}</td>
                       <td>{vintage?.opensAt?.toString()}</td>

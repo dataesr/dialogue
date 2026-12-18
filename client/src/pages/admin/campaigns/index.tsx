@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   Col,
+  Link,
   Modal,
   ModalContent,
   ModalTitle,
@@ -103,7 +104,7 @@ export default function Campaigns() {
                       {(campaigns ?? []).map((campaign: CampaignLight) => (
                         <tr key={campaign._id.toString()}>
                           <td>
-                            <a href={`./campagnes/${campaign._id}`}>{campaign.name}</a>
+                            <Link href={`./campagnes/${campaign._id}`}>{campaign.name}</Link>
                           </td>
                           <td>{campaign?.shortName}</td>
                           <td>{campaign?.tagline}</td>

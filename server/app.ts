@@ -79,7 +79,11 @@ app.use(apiRoute, async (req, res, next) => {
   if (!token) return res.status(401).json({ error: "Invalid credentials send!" })
   const verifier = createTokenVerifier({ audience: APP_NAME })
   const verified = await verifier.verify(token)
-  if (!verified?.aud?.includes(APP_NAME)) return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
+  if (!verified?.aud?.includes(APP_NAME)) {
+    console.log("token", token)
+    console.log("verified", verified)
+    return res.status(401).json({ error: "Unauthorized, this app is not one of your audiences." })
+  }
   req.user = {
     ...verified,
     domains: verified?.email.split("@")?.[1]

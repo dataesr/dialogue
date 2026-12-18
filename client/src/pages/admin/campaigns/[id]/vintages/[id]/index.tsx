@@ -1,15 +1,14 @@
 import { Alert, Breadcrumb, Col, Container, Link, Row, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Form } from "../../../../../../../../server/src/commons/types/forms"
 import type { VintageWithForms } from "../../../../../../../../server/src/commons/types/vintages"
 import Loader from "../../../../../../components/loader"
-import VintageFormComponent from "../form"
+import VintageForm from "../form"
 import Forms from "./forms"
-import InvitationCodes from "./invitation-codes"
 import type { InvitationCodeDisplay } from "./invitation-codes"
+import InvitationCodes from "./invitation-codes"
 import Spaces from "./spaces"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
@@ -18,26 +17,21 @@ type VintageData = Omit<VintageWithForms, "codes" | "forms"> & {
   forms: FormListItem[]
 }
 type VintageResponse = Omit<VintageData, "codes"> & {
-  codes?: (Omit<InvitationCodeDisplay, "closedAt"> & { closedAt: string | null })[]
+  codes?: (Omit<InvitationCodeDisplay, "closedAt"> & { closedAt: Date | null })[]
 }
 
 export default function Vintage() {
   const { campaignId, vintageId } = useParams()
-  const [vintage, setVintage] = useState<VintageData>()
   const queryClient = useQueryClient()
 
-  const { isError, isLoading } = useQuery({
+  const { data: vintage, isError, isLoading } = useQuery({
     queryKey: ["campaigns", campaignId, "vintages", vintageId],
     queryFn: async () => {
       const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}`)
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       const _vintage: VintageResponse = await response.json()
-      setVintage({
-        ..._vintage,
-        codes: _vintage.codes?.map((code) => ({ ...code, closedAt: code.closedAt ? new Date(code.closedAt) : null })),
-      })
-      return ""
-    },
+      return _vintage
+    }
   })
 
   return (
@@ -64,7 +58,7 @@ export default function Vintage() {
                   Dernière modification le {(new Date(vintage.modifiedAt)).toLocaleString("fr-FR").split(" ")[0]} par {vintage?.modifiedBy}
                 </i>
               </Text>
-              <VintageFormComponent
+              <VintageForm
                 afterSubmit={() => {
                   queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
                 }}

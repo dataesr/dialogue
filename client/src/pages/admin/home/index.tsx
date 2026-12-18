@@ -1,4 +1,4 @@
-import { Alert, Col, Row, Text, Title } from "@dataesr/dsfr-plus"
+import { Alert, Col, Link, Row, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery } from "@tanstack/react-query"
 
 import type { CampaignLight } from "../../../../../server/src/commons/types/campaigns"
@@ -60,7 +60,7 @@ export default function Home() {
                       {(campaigns ?? []).map((campaign: CampaignLight) => (
                         <tr key={campaign._id.toString()}>
                           <td>
-                            <a href={`./campagnes/${campaign._id}`}>{campaign.name}</a>
+                            <Link href={`./campagnes/${campaign._id}`}>{campaign.name}</Link>
                           </td>
                           <td>{campaign?.shortName}</td>
                           <td>{campaign?.tagline}</td>

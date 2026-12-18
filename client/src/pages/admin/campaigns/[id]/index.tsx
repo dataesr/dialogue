@@ -1,7 +1,10 @@
 import {
   Alert,
   Breadcrumb,
+  Col,
+  Container,
   Link,
+  Row,
   Text,
   Title,
 } from "@dataesr/dsfr-plus"
@@ -35,21 +38,45 @@ export default function Campaign() {
   })
 
   return (
-    <>
+    <Container fluid>
       {isError && <Alert description="Erreur au chargement de la campagne" variant="error" />}
       {!isError && isLoading && <><Text>Chargement de la campagne</Text><Loader /></>}
       {!isError && !isLoading && (
         <>
-          <Breadcrumb>
-            <Link href="/">Campagnes</Link>
-            <Link>Campagne {campaign.name}</Link>
-          </Breadcrumb>
-          <Title className="fr-my-3w">Campagne {campaign.name}</Title>
-          <Text className="fr-text-mention--grey" size="xs"><i>Dernière modification le {campaign.modifiedAt.toString()} par {campaign.modifiedBy}</i></Text>
-          <CampaignForm c={campaign} onSubmit={() => { queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId] }); queryClient.invalidateQueries({ queryKey: ["campaigns"], exact: true }) }} />
-          <Vintages vintages={campaign?.vintages ?? []} />
+          <Row>
+            <Col xs={12} md={12}>
+              <Breadcrumb>
+                <Link href="/">Campagnes</Link>
+                <Link>Campagne {campaign.name}</Link>
+              </Breadcrumb>
+            </Col>
+          </Row>
+
+          <Row className="fr-mb-5w">
+            <Col xs={12} md={12}>
+              <Title className="fr-my-3w">Campagne {campaign.name}</Title>
+              <Text className="fr-text-mention--grey" size="xs">
+                <i>
+                  Dernière modification le {(new Date(campaign.modifiedAt)).toLocaleString("fr-FR").split(" ")[0]} par {campaign?.modifiedBy}
+                </i>
+              </Text>
+              <CampaignForm
+                afterSubmit={() => {
+                  queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId] })
+                  queryClient.invalidateQueries({ queryKey: ["campaigns"], exact: true })
+                }}
+                c={campaign}
+              />
+            </Col>
+          </Row>
+
+          <Row className="fr-my-5w">
+            <Col xs={12} md={12}>
+              <Vintages vintages={campaign?.vintages ?? []} />
+            </Col>
+          </Row>
         </>
       )}
-    </>
+    </Container>
   )
 }

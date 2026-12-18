@@ -14,7 +14,7 @@ export default function Forms({ forms }: { forms: FormListItem[] }) {
           <Title as="h2">Formulaires</Title>
         </Col>
         <Col xs={12} md={4} style={{ textAlign: "right" }}>
-          <LinkForm />
+          <LinkForm linkedForms={forms} />
         </Col>
       </Row>
       <Row>

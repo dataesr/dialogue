@@ -1,28 +1,38 @@
-import { Alert, Col, Link, Row, Text, Title } from "@dataesr/dsfr-plus"
+import { Alert, Container, Col, Row, Text, Title, Link } from "@dataesr/dsfr-plus"
 import { useQuery } from "@tanstack/react-query"
 
 import type { CampaignLight } from "../../../../../server/src/commons/types/campaigns"
 import Loader from "../../../components/loader"
+import InvitationCodeIn from "./invitation-code-in"
 
 const CAMPAIGN_VALIDATIONS = [
-  { key: "", value: "", },
+  { key: "", value: "" },
   { key: "none", label: "Sans validation" },
   { key: "declarative", label: "Validation déclarative" },
   { key: "locking", label: "Validation bloquante" },
 ]
 
 export default function Home() {
-  const { data: campaigns, isError, isLoading } = useQuery<CampaignLight[]>({
+  const {
+    data: campaigns,
+    isError,
+    isLoading,
+  } = useQuery<CampaignLight[]>({
     queryKey: ["campaigns"],
     queryFn: async () => {
       const response = await fetch("/api/admin/campaigns")
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       return response.json()
-    }
+    },
   })
 
   return (
-    <>
+    <Container fluid>
+      <Row className="fr-mt-3w">
+        <Col>
+          <InvitationCodeIn />
+        </Col>
+      </Row>
       <Row>
         <Col xs={12} md={8}>
           <Title as="h2" className="fr-my-3w">
@@ -75,6 +85,6 @@ export default function Home() {
             </div>
           </div>
         ))}
-    </>
+    </Container>
   )
 }

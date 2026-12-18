@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { MongoServerError, ObjectId } from "mongodb"
 
-import type { InvitationCode } from "../../../../../commons/types/vintage.ts"
+import type { InvitationCode } from "../../../../../commons/types/vintages.ts"
 import { auditedCollection as audit } from "../../../../../services/auditedCollection.ts"
 import { db } from "../../../../../services/mongo.ts"
 import { generateInvitationCodes } from "./utils/invitation-code.ts"
@@ -11,8 +11,83 @@ const router = Router()
 const collection = "vintages"
 const prefix = `/admin/campaigns/:campaignId/${collection}`
 const strictAuditedCollection = audit(collection, { throwErrors: true })
+const auditedAuthorisations = audit("authorisations", { throwErrors: true })
 
 const codeExists = async (value: string) => Boolean(await db.collection(collection).findOne({ "codes.value": value }, { projection: { _id: 1 } }))
+const DEFAULT_ROLE = "contributor"
+
+router.post("/admin/invitation-codes/authorisations", async (req, res) => {
+  // userId et domaine de son email (vient du SSO)
+  const { userId, userEmail } = getContext()
+  const emailParts = userEmail?.trim().toLowerCase().split("@")
+  if (!emailParts || emailParts.length !== 2 || !emailParts[0] || !emailParts[1]) {
+    return res.status(401).json({ message: "email manquant ou invalide" })
+  }
+  const domain = emailParts[1]
+
+  // Recherche du millésime et du type d'espace en fonction du code d'invitation
+  const code: unknown = req.body?.code
+  if (typeof code !== "string" || !code.trim()) return res.status(400).json({ message: "Code d'invitation manquant" })
+  const codeFilter = { value: code.trim(), closedAt: null } // recherche du code non clos (révoqué)
+  const vintage = await db.collection(collection).findOne(
+    {
+      codes: {
+        $elemMatch: codeFilter,
+      },
+    },
+    {
+      projection: {
+        codes: { $elemMatch: codeFilter },
+      },
+    },
+  )
+  if (!vintage) return res.status(404).json({ message: "Code non trouvé ou révoqué" })
+  // sinon
+  const spaceType: InvitationCode["spaceType"] | undefined = vintage.codes?.[0]?.spaceType
+  if (!spaceType) return res.status(500) // TODO: exception ?
+
+  // TODO : vérifier dans paysage que le domaine n'appartient pas à un président (ou autres)
+  const isPresident = false
+
+  // Un domaine peut figurer dans le tableau de plusieurs structures : leurs identifiants Paysage sont ceux enregistrés dans spaces.structureId.
+  const structures = await db
+    .collection("structures")
+    .find({ domains: domain }, { projection: { paysageId: 1 } })
+    .toArray()
+  const structureIds = structures.map((structure) => structure.paysageId)
+  if (structureIds.length === 0) return res.status(403).json({ message: "pas de structure trouvée pour ce domaine" })
+
+  // Chercher uniquement les espaces de ce millésime et du type associé au code.
+  const spaces = await db
+    .collection("spaces")
+    .find(
+      {
+        vintageId: vintage._id,
+        structureId: { $in: structureIds },
+        type: spaceType,
+      },
+      {
+        projection: { _id: 1 },
+      },
+    )
+    .limit(2)
+    .toArray()
+  if (spaces.length === 0) return res.status(404).json({ message: "pas d'espace trouvé" })
+  if (spaces.length > 1) return res.status(409).json({ message: "plusieurs espaces trouvés - impossible" }) // 409 == conflict
+
+  // test d'une éventuelle autorisation existante ; sinon ajout de l'enregistrement
+  const filter = { userId: new ObjectId(userId), spaceId: spaces[0]._id }
+  if (await db.collection("authorisations").findOne(filter)) {
+    return res.status(200).json({ message: "Authorisation déjà existante" })
+  }
+  try {
+    const role = isPresident ? "validator" : DEFAULT_ROLE
+    await auditedAuthorisations.insertOne({ ...filter, spaceType, role })
+  } catch (error) {
+    throw error
+  }
+  return res.status(201).json({ message: "Authorisation créée" })
+})
 
 router.route(`${prefix}/:vintageId/codes`).get(async (req, res) => {
   const _id = new ObjectId(req.params.vintageId)

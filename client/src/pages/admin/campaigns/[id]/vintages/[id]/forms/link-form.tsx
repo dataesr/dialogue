@@ -1,4 +1,4 @@
-import { Alert, Button, Col, Container, Modal, ModalContent, ModalTitle, Row, Tag, TagGroup, Text, TextInput } from "@dataesr/dsfr-plus"
+import { Alert, Button, Col, Container, Modal, ModalContent, ModalTitle, Row, SelectableTag, Tag, TagGroup, Text, TextInput } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
@@ -8,7 +8,7 @@ import Loader from "../../../../../../../components/loader"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
 
-export default function LinkForm() {
+export default function LinkForm({ linkedForms }) {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [linkError, setLinkError] = useState(false)
@@ -62,6 +62,23 @@ export default function LinkForm() {
                 </Col>
               </Row>
               <Row>
+                <Col>Liste des tags. par défaut, tous sélectionnés</Col>
+              </Row>
+              <Row>
+                <Col>
+                  <TagGroup>
+                    {forms
+                      .map((form) => form.tags || [])
+                      .flat()
+                      .map((tag) => (
+                        <Tag key={tag} color="blue-ecume">
+                          {tag}
+                        </Tag>
+                      ))}
+                  </TagGroup>
+                </Col>
+              </Row>
+              <Row>
                 <Col>
                   {linkError && <Alert description="Erreur lors de la liaison du formulaire" variant="error" />}
                   {isError && <Alert description="Erreur au chargement des formulaires" variant="error" />}
@@ -77,7 +94,7 @@ export default function LinkForm() {
                     </Text>
                   )}
                   {!isError && !isLoading && filteredForms.length > 0 && (
-                    <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                    <ul style={{ listStyle: "none", margin: 0, padding: 0 }} className="fr-mt-4w">
                       {filteredForms.map((form) => (
                         <li
                           key={form._id}
@@ -105,7 +122,7 @@ export default function LinkForm() {
                               ))}
                             </TagGroup>
                           </div>
-                          <Button size="sm" variant="secondary" onClick={() => linkForm(form._id)}>
+                          <Button size="sm" variant="secondary" onClick={() => linkForm(form._id)} disabled={linkedForms.find((item) => item._id === form._id)}>
                             Lier ce formulaire
                           </Button>
                         </li>

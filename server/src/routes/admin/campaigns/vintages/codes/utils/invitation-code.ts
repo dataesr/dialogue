@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto"
 
 import { SPACE_TYPE } from "../../../../../../commons/types/spaces.ts"
-import type { InvitationCode } from "../../../../../../commons/types/vintage.ts"
+import type { InvitationCode } from "../../../../../../commons/types/vintages.ts"
 
 function getNewCode(longueur = 8) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useParams } from "react-router-dom"
 
 import { SPACE_TYPE } from "../../../../../../../../../../server/src/commons/types/spaces"
+import { USER_ROLE } from "../../../../../../../../../../server/src/commons/types/users"
 import Loader from "../../../../../../../../components/loader"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
@@ -15,8 +16,7 @@ export default function Space() {
     queryFn: async () => {
       const response = await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/spaces/${spaceId}`)
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
-      const _space = await response.json()
-      return _space
+      return response.json()
     }
   })
 
@@ -53,6 +53,36 @@ export default function Space() {
               <Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">
                 {space?.structureName ?? space?.structureId}
               </Link>
+            </Col>
+          </Row>
+
+          <Row className="fr-mb-5w">
+            <Col xs={12} md={12}>
+              <Text>Autorisations</Text>
+              <div className="fr-table" id="table-0-component">
+                <div className="fr-table__wrapper">
+                  <div className="fr-table__container">
+                    <div className="fr-table__content">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Utilisateur</th>
+                            <th>Rôle</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(space.authorisations ?? []).map((authorisation) => (
+                            <tr key={authorisation._id}>
+                              <td>{authorisation.firstName} {authorisation.lastName}</td>
+                              <td>{USER_ROLE.find((role) => role.key === authorisation.role).label}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </Col>
           </Row>
         </>

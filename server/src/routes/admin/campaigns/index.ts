@@ -18,7 +18,7 @@ router.route(prefix)
   .get(async (req, res) => {
     let filters = {}
     if (req?.user?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains:req?.user?.domains }).toArray()
+      const structures = await db.collection("structures").find({ domains: req?.user?.domains }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
       const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
       const vintagesIds = spaces.map((space) => space.vintageId)
@@ -77,7 +77,21 @@ router.route(`${prefix}/:campaignId`)
     const _id = new ObjectId(req.params.campaignId)
     const response = await db.collection(collection).aggregate([
       { $match: { _id } },
-      { $limit: 1 },
+      {
+        $lookup: {
+          from: "users",
+          localField: "modifiedBy",
+          foreignField: "_id",
+          as: "modifiedBy",
+          pipeline: [{
+            $project: {
+              _id: 0,
+              firstName: 1,
+              lastName: 1,
+            },
+          }],
+        },
+      },
       {
         $lookup: {
           from: "vintages",
@@ -102,7 +116,19 @@ router.route(`${prefix}/:campaignId`)
             }
           }]
         },
-      }
+      },
+      {
+        $project: {
+          _id: 1,
+          modifiedAt: 1,
+          modifiedBy: { $first: "$modifiedBy" },
+          name: 1,
+          shortName: 1,
+          tagline: 1,
+          validation: 1,
+          vintages: 1,
+        }
+      },
     ]).toArray()
     if (response.length === 1) return res.status(200).json(response[0])
     res.status(404).json({ message: `No campaign found with id ${_id}` })

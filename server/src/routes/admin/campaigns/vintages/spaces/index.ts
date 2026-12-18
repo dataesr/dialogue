@@ -16,7 +16,7 @@ router.route(prefix)
     const vintageId = new ObjectId(req.params.vintageId)
     let filters = { vintageId }
     if (req?.user?.role !== "admin") {
-      const structures = await db.collection("structures").find({ domains:req?.user?.domains }).toArray()
+      const structures = await db.collection("structures").find({ domains: req?.user?.domains }).toArray()
       const structuresIds = structures.map((structure) => structure.paysageId)
       const spaces = await db.collection("spaces").find({ structureId: { $in: structuresIds } }).toArray()
       const spacesIds = spaces.map((space) => space._id)
@@ -47,20 +47,13 @@ router.route(`${prefix}/:spaceId`)
     const _id = new ObjectId(req.params.spaceId)
     const response = await db.collection(collection).aggregate([
       { $match: { _id } },
-      { $limit: 1 },
       {
         $lookup: {
           from: "users",
           localField: "modifiedBy",
           foreignField: "_id",
           as: "modifiedBy",
-          pipeline: [{
-            $project: {
-               _id: 0,
-              firstName: 1,
-              lastName: 1,
-            },
-          }],
+          pipeline: [{ $project: { _id: 0, firstName: 1, lastName: 1 } }],
         },
       },
       {
@@ -69,28 +62,17 @@ router.route(`${prefix}/:spaceId`)
           localField: "vintageId",
           foreignField: "_id",
           as: "vintage",
+          pipeline: [{ $project: { _id: 0, name: 1, campaignId: 1 } }],
         },
       },
-      {
-        $project: {
-          _id: 1,
-          campaignId: { $first: "$vintage.campaignId" },
-          closedAt: 1,
-          modifiedAt: 1,
-          modifiedBy: { $first: "$modifiedBy" },
-          structureId: 1,
-          supervisors: 1,
-          type: 1,
-          vintageId: 1,
-          vintageName: { $first: "$vintage.name" },
-        },
-      },
+      { $set: { vintage: { $first: "$vintage" } } },
       {
         $lookup: {
           from: "campaigns",
-          localField: "campaignId",
+          localField: "vintage.campaignId",
           foreignField: "_id",
-          as: "campaigns",
+          as: "campaign",
+          pipeline: [{ $project: { _id: 0, name: 1 } }],
         },
       },
       {
@@ -98,28 +80,50 @@ router.route(`${prefix}/:spaceId`)
           from: "structures",
           localField: "structureId",
           foreignField: "paysageId",
-          as: "structures",
+          as: "structure",
+          pipeline: [{ $project: { _id: 0, name: 1 } }, { $limit: 1 }],
+        },
+      },
+      {
+        $lookup: {
+          from: "authorisations",
+          localField: "_id",
+          foreignField: "spaceId",
+          as: "authorisations",
+          pipeline: [
+            { $project: { _id: 1, role: 1, userId: 1 } },
+            { $lookup: {
+                from: "users",
+                localField: "userId",
+                foreignField: "_id",
+                as: "user",
+                pipeline: [{ $project: { _id: 0, firstName: 1, lastName: 1 } }],
+            }},
+            { $set: { user: { $first: "$user" } } },
+            { $set: { firstName: "$user.firstName" } },
+            { $set: { lastName: "$user.lastName" } },
+            { $project: { user: 0 } },
+          ],
         },
       },
       {
         $project: {
           _id: 1,
-          campaignId: 1,
-          campaigns: 1,
-          campaignName: { $first: "$campaigns.name" },
+          authorisations: 1,
+          campaignId: "$vintage.campaignId",
+          campaignName: { $first: "$campaign.name" },
           closedAt: 1,
           modifiedAt: 1,
-          modifiedBy: 1,
+          modifiedBy: { $first: "$modifiedBy" },
           structureId: 1,
-          structureName: { $first: "$structures.name" },
+          structureName: { $first: "$structure.name" },
           supervisors: 1,
           type: 1,
           vintageId: 1,
-          vintageName: 1,
+          vintageName: "$vintage.name",
         },
       },
-    ])
-      .toArray()
+    ]).toArray();
     if (response.length === 1) return res.status(200).json(response[0])
     res.status(404).json({ message: `No space found with id ${_id}` })
   })

@@ -115,7 +115,21 @@ router
       .collection(collection)
       .aggregate([
         { $match: { _id } },
-        { $limit: 1 },
+        {
+          $lookup: {
+            from: "users",
+            localField: "modifiedBy",
+            foreignField: "_id",
+            as: "modifiedBy",
+            pipeline: [{
+              $project: {
+                _id: 0,
+                firstName: 1,
+                lastName: 1,
+              },
+            }],
+          },
+        },
         {
           $lookup: {
             from: "campaigns",
@@ -211,7 +225,7 @@ router
             closesAt: 1,
             forms: 1,
             modifiedAt: 1,
-            modifiedBy: 1,
+            modifiedBy: { $first: "$modifiedBy" },
             name: 1,
             opensAt: 1,
             spaces: 1,

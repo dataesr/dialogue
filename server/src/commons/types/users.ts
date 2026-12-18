@@ -1,6 +1,14 @@
 import type { ObjectId } from "mongodb"
 
-type UserRole = "reader" | "respondent" | "respondent plus" | "validator" | "admin"
+export const USER_ROLE = [
+  { key: "reader", label: "Lecteur" },
+  { key: "contributor", label: "Contributeur" },
+  { key: "contributor+", label: "Contributeur +" },
+  { key: "validator", label: "Valideur" },
+  { key: "admin", label: "Administrateur" },
+]
+
+type UserRole = "reader" | "contributor" | "contributor+" | "validator" | "admin"
 
 export interface User {
   _id: ObjectId

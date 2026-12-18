@@ -9,7 +9,6 @@ import {
   Title,
 } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Campaign, CampaignValidation } from "../../../../../../server/src/commons/types/campaigns"
@@ -23,17 +22,14 @@ type CampaignForm = Omit<Campaign, "validation"> & {
 
 export default function Campaign() {
   const { campaignId } = useParams()
-  const [campaign, setCampaign] = useState<CampaignForm>({ name: "", validation: "" })
   const queryClient = useQueryClient()
 
-  const { isError, isLoading } = useQuery({
+  const { data: campaign, isError, isLoading } = useQuery({
     queryKey: ["campaigns", campaignId],
     queryFn: async () => {
       const response = await fetch(`/api/admin/campaigns/${campaignId}`)
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
-      const _campaign = await response.json()
-      setCampaign(_campaign)
-      return ""
+      return response.json()
     }
   })
 
@@ -41,7 +37,7 @@ export default function Campaign() {
     <Container fluid>
       {isError && <Alert description="Erreur au chargement de la campagne" variant="error" />}
       {!isError && isLoading && <><Text>Chargement de la campagne</Text><Loader /></>}
-      {!isError && !isLoading && (
+      {!isError && !isLoading && campaign && (
         <>
           <Row>
             <Col xs={12} md={12}>
@@ -57,7 +53,7 @@ export default function Campaign() {
               <Title className="fr-my-3w">Campagne {campaign.name}</Title>
               <Text className="fr-text-mention--grey" size="xs">
                 <i>
-                  Dernière modification le {(new Date(campaign.modifiedAt)).toLocaleString("fr-FR").split(" ")[0]} par {campaign?.modifiedBy}
+                  Dernière modification le {(new Date(campaign.modifiedAt)).toLocaleString("fr-FR").split(" ")[0]} par {campaign?.modifiedBy?.firstName} {campaign?.modifiedBy?.lastName}
                 </i>
               </Text>
               <CampaignForm

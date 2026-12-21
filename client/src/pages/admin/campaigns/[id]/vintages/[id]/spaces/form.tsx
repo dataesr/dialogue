@@ -7,7 +7,7 @@ import {
   Text,
   TextInput,
 } from "@dataesr/dsfr-plus"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
@@ -54,6 +54,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
   }
 
   const { data: structures, isError, isLoading } = useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["structures", structureQuery],
     queryFn: async () => {
       const response = await fetch(`/api/admin/structures?limit=10&query=${structureQuery}&skip=0`)

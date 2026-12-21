@@ -5,5 +5,6 @@ export interface Structure {
   domains: string[]
   name: string
   paysageId: string
+  searchableText: string
   shortName: string
 }

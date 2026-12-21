@@ -27,7 +27,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
   const [space, setSpace] = useState<SpaceForm>(s ?? defaultSpace)
-  const [structureSearch, setStructureSearch] = useState<string>("")
+  const [structureQuery, setStructureQuery] = useState<string>("")
 
   const resetForm = () => {
     if (!s) setSpace(defaultSpace)
@@ -54,9 +54,9 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
   }
 
   const { data: structures, isError, isLoading } = useQuery({
-    queryKey: ["structures"],
+    queryKey: ["structures", structureQuery],
     queryFn: async () => {
-      const response = await fetch("/api/admin/structures?limit=10&skip=0")
+      const response = await fetch(`/api/admin/structures?limit=10&query=${structureQuery}&skip=0`)
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       return response.json()
     }
@@ -84,39 +84,29 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
             {SPACE_TYPE.map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
           </Select>}
           {!s && <SearchableSelect
-            aria-label="Rechercher un établissement par nom..."
+            aria-label="Rechercher un établissement par identifiant, nom ou acronyme..."
             fullWidth
             icon="search-line"
             label={space?.structureId ? <>{space.structureId}</> : <>Établissement <span className="fr-badge fr-badge--sm fr-ml-1v">{structures.length}</span></>}
             size="sm"
           >
             <SearchableSelect.Search
-              onChange={(e) => { e.preventDefault(); setStructureSearch(e.target.value) }}
-              placeholder="Rechercher un établissement par nom..."
-              value={structureSearch}
+              onChange={(e) => { e.preventDefault(); setStructureQuery(e.target.value) }}
+              placeholder="Rechercher un établissement par identifiant, nom ou acronyme..."
+              value={structureQuery}
             />
             <SearchableSelect.Content maxHeight="300px">
               {(structures as Structure[])
-                .filter((structure) =>
-                  structureSearch
-                    ? structure.searchableText.includes(structureSearch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())
-                    : true
-                )
                 .map((structure) => (
                   <SearchableSelect.Option
-                    key={structure._id}
-                    value={structure._id}
+                    key={structure._id.toString()}
                     onClick={() => handleStructureChange(structure.paysageId)}
+                    value={structure._id.toString()}
                   >
                     {structure.name} {structure?.shortName && ` (${structure.shortName})`}
                   </SearchableSelect.Option>
                 ))}
               {(structures as Structure[])
-                .filter((structure) =>
-                  structureSearch
-                    ? structure.searchableText.includes(structureSearch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())
-                    : true
-                )
                 .length === 0 && (
                   <SearchableSelect.Empty>Aucun établissement trouvé</SearchableSelect.Empty>
                 )}

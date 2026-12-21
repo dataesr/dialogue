@@ -15,17 +15,39 @@ const perPage = 1000
 router
   .route(prefix)
   .get(async (req, res) => {
-    const { limit = STRUCTURES_PER_PAGE, skip = 0 } = req?.query
-    const response = await db.collection(collection).find().limit(Number(limit)).skip(Number(skip)).toArray()
-    const structures: Structure[] = response.map((structure) => ({
-      ...structure,
-      searchableText: `${structure.paysageId} ${structure.name} ${structure.shortName}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
-    }))
-    res.json(structures)
+    const { limit = STRUCTURES_PER_PAGE, query = "", skip = 0 } = req?.query
+    let response
+    if (Number(query?.length ?? 0) > 0) {
+      const search = query.toString()
+        .split(/[\s"'’-]+/)
+        .filter(Boolean)
+        .map((word) => `"${word}"`)
+        .join(' ');
+      response = await db
+        .collection(collection)
+        .find({ $text: { $search: search } })
+        .project({ name: 1, paysageId: 1, score: { $meta: "textScore" }, searchableText: 1, shortName: 1 })
+        .sort({ score: { $meta: "textScore" } })
+        .limit(Number(limit))
+        .skip(Number(skip))
+        .toArray();
+
+    } else {
+      response = await db.collection(collection).find().limit(Number(limit)).skip(Number(skip)).toArray()
+    }
+    res.json(response)
   })
-  // It tooks 30"
+  // It tooks 2'
   .post(async (_req, res) => {
-    await db.collection(collection).deleteMany()
+    await db.collection(collection).drop()
+    await db.collection(collection).createIndex(
+      { name: "text", paysageId: "text", shortName: "text" },
+      {
+        default_language: "none",
+        name: "searchableText",
+        weights: { name: 3, paysageId: 2, shortName: 5 },
+      },
+    );
     let actions = []
     let skip = 0
     while (true) {
@@ -33,16 +55,22 @@ router
         headers: { "X-API-KEY": PAYSAGE_API_KEY },
       })
       const structures = await response.json()
-      actions.push((structures?.data ?? []).map((structure: any) => ({
-        insertOne: {
-          document: {
-            domains: [],
-            name: structure?.currentName?.usualName ?? structure?.currentName?.nameEn,
-            paysageId: structure.id,
-            shortName: structure?.currentName?.acronymFr ?? structure?.currentName?.acronymEn,
-          }
+
+      actions.push((structures?.data ?? []).map((structure: any) => {
+        const document: Structure = {
+          domains: [],
+          name: structure?.currentName?.usualName ?? structure?.currentName?.nameEn,
+          paysageId: structure.id,
         }
-      })))
+        let searchableText = `${structure.id} ${structure?.currentName?.usualName ?? structure?.currentName?.nameEn}`
+        const shortName = structure?.currentName?.acronymFr ?? structure?.currentName?.acronymEn
+        if (shortName) {
+          document.shortName = shortName
+          searchableText += ` ${shortName}`
+        }
+        document.searchableText = searchableText
+        return { insertOne: { document } }
+      }))
       skip += perPage
       if (structures.data.length < perPage) break
     }

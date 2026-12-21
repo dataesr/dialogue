@@ -71,7 +71,9 @@ export default function InvitationCodeIn() {
       </Modal>
       {success && <Alert description="Code d'invitation validé." variant="success" />}
       <Callout>
-        Lorem ipsum dolor, sit amet consectetur adipisicing elit. Blanditiis maxime, omnis, autem praesentium obcaecati vitae nihil quibusdam facere, vero voluptatum repudiandae ipsa ut fuga cum exercitationem commodi dignissimos aperiam? Alias?
+        <div>
+          Pour rejoindre un espace existant dans le cas où vous avez reçu un code d'invitation
+        </div>
         <Button
           size="sm"
           onClick={(event) => {
@@ -81,7 +83,7 @@ export default function InvitationCodeIn() {
             setIsOpen(true)
           }}
         >
-          Rentrer un code d'invitation
+          Rejoindre un espace
         </Button>
       </Callout>
     </>

@@ -32,7 +32,7 @@ export interface Space {
   vintageId: ObjectId
 }
 
-export type SpaceNew = Omit<Space, '_id' | 'modifiedBy' | 'modifiedAt' | 'structureId'> & {
+export type SpaceNew = Omit<Space, '_id' | 'modifiedBy' | 'modifiedAt' | 'structure' | 'structureId'> & {
   structureId: string
 }
 

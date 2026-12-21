@@ -35,7 +35,7 @@ router.route(prefix)
       type: req.body.type,
       vintageId,
     }
-    if (req.body?.closedAt) space.closedAt = req.body.closedAt
+    if ((req.body?.closedAt ?? "").length > 0) space.closedAt = req.body.closedAt
     if (req.body?.closedBy) space.closedBy = req.body.closedBy
     if (req.body?.closureReason) space.closureReason = req.body.closureReason
     const response = await auditedCollection.insertOne(space)
@@ -141,10 +141,11 @@ router.route(`${prefix}/:spaceId`)
   })
   .patch(async (req, res) => {
     const _id = new ObjectId(req.params.spaceId)
-    const { _id: _, supervisors, ...space }: Space = req.body
+    const vintageId = new ObjectId(req.params.vintageId)
+    const { _id: _i, closedAt, supervisors, vintageId: _v, ...space }: Space = req.body
     const spaceId = new ObjectId(_id)
     const supervisorsWithIds = supervisors.map((supervisor) => ({ ...supervisor, structureId: new ObjectId(supervisor.structureId) }))
-    const response = await auditedCollection.updateOne({ _id: spaceId }, { $set: { ...space, supervisors: supervisorsWithIds } })
+    const response = await auditedCollection.updateOne({ _id: spaceId }, { $set: { ...space, closedAt: closedAt && closedAt?.toString()?.length > 0 ? closedAt : undefined, supervisors: supervisorsWithIds, vintageId } })
     res.status(200).json({
       message: `Space modified. id: ${response?._id}`,
     })

@@ -142,7 +142,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
                 event.preventDefault()
                 setVintage({ ...vintage, opensAt: event.target.value })
               }}
-              type="datetime-local"
+              type="date"
               value={(vintage?.opensAt ?? new Date())?.toString() ?? ""}
             />
           </Col>
@@ -153,7 +153,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
                 event.preventDefault()
                 setVintage({ ...vintage, closesAt: event.target.value })
               }}
-              type="datetime-local"
+              type="date"
               value={(vintage?.closesAt ?? new Date())?.toString() ?? ""}
             />
           </Col>

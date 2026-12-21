@@ -62,6 +62,7 @@ export default function Campaign() {
                   queryClient.invalidateQueries({ queryKey: ["campaigns"], exact: true })
                 }}
                 c={campaign}
+                key={campaign?._id?.toString()}
               />
             </Col>
           </Row>

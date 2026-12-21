@@ -89,6 +89,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                   queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
                   setIsOpen(false)
                 }}
+                key={selectedSpace?._id?.toString()}
                 s={selectedSpace}
               />
             </ModalContent>

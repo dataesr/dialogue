@@ -49,6 +49,7 @@ export default function Vintage() {
                 afterSubmit={() => {
                   queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
                 }}
+                key={vintage?._id?.toString()}
                 v={vintage}
               />
             </Col>

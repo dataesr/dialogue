@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router-dom"
 
-import { SPACE_TYPE, type Space, type SpaceNew, type SpaceType } from "../../../../../../../../../server/src/commons/types/spaces"
+import { SPACE_TYPE, type SpaceNew, type SpaceType } from "../../../../../../../../../server/src/commons/types/spaces"
 import type { Structure } from "../../../../../../../../../server/src/commons/types/structures"
 import Loader from "../../../../../../../components/loader"
 import SearchableSelect from "../../../../../../../components/select"
@@ -21,9 +21,9 @@ type SpaceForm = Omit<SpaceNew, 'closedAt' | 'vintageId'> & {
   vintageId: string
 }
 
-export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?: () => void, s?: Space }) {
+export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?: () => void, s?: SpaceForm }) {
   const { campaignId, vintageId } = useParams()
-  const defaultSpace: SpaceForm = { closedAt: new Date().toISOString().slice(0, 16), supervisors: [], structureId: "", type: "respondent", vintageId: vintageId ?? "" }
+  const defaultSpace: SpaceForm = { closedAt: "", supervisors: [], structureId: "", type: "respondent", vintageId: vintageId ?? "" }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
   const [space, setSpace] = useState<SpaceForm>(s ?? defaultSpace)
@@ -125,8 +125,8 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
           <TextInput
             label="Fermeture"
             onChange={(event) => { event.preventDefault(); setSpace({ ...space, closedAt: event.target.value }) }}
-            type="datetime-local"
-            value={(space?.closedAt ?? new Date())?.toString() ?? ""}
+            type="date"
+            value={(space?.closedAt ?? "")}
           />
           <ButtonGroup align="right" isInlineFrom="sm" size="sm">
             <Button type="submit">Valider</Button>

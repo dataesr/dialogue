@@ -1,17 +1,29 @@
-import { Alert, Button, Callout, Modal, ModalContent, ModalTitle, ModalFooter, TextInput } from "@dataesr/dsfr-plus"
+import { Alert, Button, Callout, Modal, ModalContent, ModalFooter, ModalTitle, TextInput, useToast } from "@dataesr/dsfr-plus"
 import { useQueryClient } from "@tanstack/react-query"
-import type { FormEvent } from "react"
-import { useState } from "react"
+import { type SubmitEvent, useState } from "react"
 
 export default function InvitationCodeIn() {
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [code, setCode] = useState("")
   const [error, setError] = useState("")
-  const [success, setSuccess] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { toast } = useToast()
   const queryClient = useQueryClient()
 
-  const submitCode = async (event: FormEvent<HTMLFormElement>) => {
+  let displayToast = (p0: { autoDismissAfter: number, description: string; title: string; type: "error" | "info" | "success" | "warning" }) => { }
+
+  if (toast) {
+    displayToast = ({ autoDismissAfter = 0, description, title, type }: { autoDismissAfter?: number, description: string, title: string, type: "error" | "info" | "success" | "warning" }) => {
+      toast({
+        autoDismissAfter,
+        description,
+        title,
+        type,
+      })
+    }
+  }
+
+  const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
     if (isSubmitting) return
     if (!code.trim()) {
@@ -41,9 +53,20 @@ export default function InvitationCodeIn() {
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       setCode("")
       setIsOpen(false)
-      setSuccess(true)
+      displayToast({
+        autoDismissAfter: 5000,
+        description: "Code d'invitation validé",
+        title: "Succès",
+        type: "success",
+      })
       await queryClient.invalidateQueries({ queryKey: ["campaigns"] })
     } catch (error) {
+      displayToast({
+        autoDismissAfter: 0,
+        description: "Erreur lors de la validation du code d'invitation",
+        title: "Erreur",
+        type: "error",
+      })
       console.error("Erreur lors de la validation du code d'invitation", error)
       setError("Impossible de valider le code d'invitation.")
     } finally {
@@ -56,7 +79,7 @@ export default function InvitationCodeIn() {
       <Modal isOpen={isOpen} hide={() => setIsOpen(false)}>
         <ModalTitle>Saisie du code d'invitation</ModalTitle>
         <ModalContent>
-          <form onSubmit={submitCode}>
+          <form onSubmit={handleSubmit}>
             <div style={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
               <div style={{ flex: 1 }}>
                 <TextInput label="Entrez votre code ci-dessous" value={code} onChange={(event) => setCode(event.target.value)} />
@@ -69,17 +92,14 @@ export default function InvitationCodeIn() {
         </ModalContent>
         <ModalFooter>{error && <Alert description={error} variant="error" />}</ModalFooter>
       </Modal>
-      {success && <Alert description="Code d'invitation validé." variant="success" />}
       <Callout>
-        <div>
-          Pour rejoindre un espace existant dans le cas où vous avez reçu un code d'invitation
-        </div>
+        Pour rejoindre un espace existant dans le cas où vous avez reçu un code d'invitation
+        <br />
         <Button
           size="sm"
           onClick={(event) => {
             event.preventDefault()
             setError("")
-            setSuccess(false)
             setIsOpen(true)
           }}
         >

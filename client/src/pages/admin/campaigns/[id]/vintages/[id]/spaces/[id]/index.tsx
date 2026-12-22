@@ -14,7 +14,7 @@ export default function Space() {
   const { toast } = useToast()
   const queryClient = useQueryClient()
 
-  let displayToast = (p0: { autoDismissAfter: number, description: string; title: string; type: "error" | "info" | "success" | "warning" }) => {}
+  let displayToast = (p0: { autoDismissAfter: number, description: string, title: string, type: "error" | "info" | "success" | "warning" }) => {}
 
   if (toast) {
     displayToast = ({ autoDismissAfter = 0, description, title, type }: { autoDismissAfter?: number, description: string, title: string, type: "error" | "info" | "success" | "warning" }) => {
@@ -52,7 +52,12 @@ export default function Space() {
         type: "success",
       })
     } else {
-      displayToast({ autoDismissAfter: 0, description: "Erreur rencontrée lors de la modification du rôle de cet utilisateur", title: "Erreur", type: "error" })
+      displayToast({
+        autoDismissAfter: 0,
+        description: "Erreur rencontrée lors de la modification du rôle de cet utilisateur",
+        title: "Erreur",
+        type: "error",
+      })
     }
   }
 

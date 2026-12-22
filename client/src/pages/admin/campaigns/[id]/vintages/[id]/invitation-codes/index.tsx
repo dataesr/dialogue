@@ -41,7 +41,7 @@ export default function InvitationCodes({ codes }: { codes: InvitationCodeDispla
 
   return (
     <>
-      {error && <Alert description="Impossible de révoquer le code d'invitation." variant="error" />}
+      {error && <Alert description="Erreur lors de la révocation du code d'invitation" variant="error" />}
       {codes.length === 0 ? (
         <Text>Aucun code d'invitation disponible.</Text>
       ) : (

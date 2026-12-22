@@ -1,4 +1,5 @@
-.dialogue-text--disabled {
+.dialogue-text--disabled,
+.fr-table .fr-table__content .row-disable td {
   color: var(--text-disabled-grey);
   cursor: not-allowed;
 }

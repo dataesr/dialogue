@@ -1,29 +1,36 @@
-import { Alert, Container, Col, Row, Text, Title, Link } from "@dataesr/dsfr-plus"
+import { Alert, Col, Container, Row, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery } from "@tanstack/react-query"
+import cn from "classnames"
 
 import type { CampaignLight } from "../../../../../server/src/commons/types/campaigns"
+import { SPACE_TYPE } from "../../../../../server/src/commons/types/spaces"
+import { USER_ROLE } from "../../../../../server/src/commons/types/users"
 import Loader from "../../../components/loader"
 import InvitationCodeIn from "./invitation-code-in"
 
-const CAMPAIGN_VALIDATIONS = [
-  { key: "", value: "" },
-  { key: "none", label: "Sans validation" },
-  { key: "declarative", label: "Validation déclarative" },
-  { key: "locking", label: "Validation bloquante" },
-]
-
 export default function Home() {
   const {
-    data: campaigns,
+    data: authorisations,
     isError,
     isLoading,
   } = useQuery<CampaignLight[]>({
     queryKey: ["campaigns"],
     queryFn: async () => {
-      const response = await fetch("/api/admin/campaigns")
+      const response = await fetch("/api/admin/me/campaigns")
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
-      return response.json()
-    },
+      let auths = await response.json()
+      auths = auths.map((authorisation) => {
+        const closedAt = authorisation?.space?.closedAt ?? authorisation?.space?.vintage?.closesAt
+        const now = (new Date())
+        now.setHours(0,0,0,0)
+        return {
+          ...authorisation,
+          closedAt,
+          status: new Date(closedAt) <= now ? "past" : "active",
+        }
+      })
+      return auths
+    }
   })
 
   return (
@@ -49,7 +56,7 @@ export default function Home() {
       )}
       {!isError &&
         !isLoading &&
-        ((campaigns ?? []).length === 0 ? (
+        ((authorisations ?? []).length === 0 ? (
           <div>Vous n'avez pas de campagne en cours</div>
         ) : (
           <div className="fr-table" id="table-0-component">
@@ -59,23 +66,25 @@ export default function Home() {
                   <table>
                     <thead>
                       <tr>
-                        <th>Nom</th>
-                        <th>Nom court</th>
-                        <th>Accroche</th>
-                        <th>Mode de validation</th>
-                        <th>Millésimes</th>
+                        <th>Campagne - Nom</th>
+                        <th>Campagne - Tagline</th>
+                        <th>Millésime</th>
+                        <th>Type d'espace</th>
+                        <th>Rôle</th>
+                        <th>Fermeture</th>
+                        <th>Statut</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {(campaigns ?? []).map((campaign: CampaignLight) => (
-                        <tr key={campaign._id.toString()}>
-                          <td>
-                            <Link href={`./campagnes/${campaign._id}`}>{campaign.name}</Link>
-                          </td>
-                          <td>{campaign?.shortName}</td>
-                          <td>{campaign?.tagline}</td>
-                          <td>{CAMPAIGN_VALIDATIONS.find((item) => item.key === campaign.validation)?.label ?? "Mode de validation inconnu"}</td>
-                          <td>{campaign?.numberOfVintages}</td>
+                      {(authorisations ?? []).map((authorisation) => (
+                        <tr key={authorisation._id.toString()} className={cn({ "row-disable": authorisation?.status !== "active" })}>
+                          <td>{authorisation?.space?.vintage?.campaign?.name} ({authorisation?.space?.vintage?.campaign?.shortName})</td>
+                          <td>{authorisation?.space?.vintage?.campaign?.tagline}</td>
+                          <td>{authorisation?.space?.vintage?.name}</td>
+                          <td>{SPACE_TYPE.find((type) => type.key === authorisation?.space?.type)?.label ?? "Type d'espace inconnu"}</td>
+                          <td>{USER_ROLE.find((role) => role.key === authorisation.role)?.label ?? "Rôle inconnu"}</td>
+                          <td>{new Date(authorisation?.space?.closedAt ?? authorisation?.space?.vintage?.closesAt).toLocaleString("fr-FR").split(" ")[0]}</td>
+                          <td>{authorisation?.status === "active" ? "En cours" : "Passé"}</td>
                         </tr>
                       ))}
                     </tbody>

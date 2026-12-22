@@ -1,4 +1,4 @@
-import { DSFRConfig } from "@dataesr/dsfr-plus"
+import { DSFRConfig, ToastContextProvider } from "@dataesr/dsfr-plus";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { type ReactNode, StrictMode } from "react"
 import { createRoot } from "react-dom/client"
@@ -33,7 +33,9 @@ createRoot(document.getElementById('root')!).render(
             extendOptionalFieldsLabelsWith={null}
             routerComponent={RouterLink}
           >
-            <Router />
+            <ToastContextProvider>
+              <Router />
+            </ToastContextProvider>
           </DSFRConfig>
         </AuthProvider>
       </QueryClientProvider>

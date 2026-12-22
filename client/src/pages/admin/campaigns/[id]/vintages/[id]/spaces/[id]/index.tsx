@@ -1,6 +1,5 @@
-import { Alert, Breadcrumb, Col, Container, Link, Row, Select, SelectOption, Text, Title } from "@dataesr/dsfr-plus"
-import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { Alert, Breadcrumb, Col, Container, Link, Row, Select, SelectOption, Text, Title, useToast } from "@dataesr/dsfr-plus"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useParams } from "react-router-dom"
 
 import { SPACE_TYPE } from "../../../../../../../../../../server/src/commons/types/spaces"
@@ -12,7 +11,21 @@ const { VITE_PAYSAGE_URL } = import.meta.env
 
 export default function Space() {
   const { campaignId, vintageId, spaceId } = useParams()
-  const [message, setMessage] = useState()
+  const { toast } = useToast()
+  const queryClient = useQueryClient()
+
+  let displayToast = (p0: { autoDismissAfter: number, description: string; title: string; type: "error" | "info" | "success" | "warning" }) => {}
+
+  if (toast) {
+    displayToast = ({ autoDismissAfter = 0, description, title, type }: { autoDismissAfter?: number, description: string, title: string, type: "error" | "info" | "success" | "warning" }) => {
+      toast({
+        autoDismissAfter,
+        description,
+        title,
+        type,
+      })
+    }
+  }
 
   const { data: space, isError, isLoading } = useQuery({
     queryKey: ["campaigns", campaignId, "vintages", vintageId, "spaces", spaceId],
@@ -29,9 +42,18 @@ export default function Space() {
       headers: { "Content-Type": "application/json" },
       method: "PATCH",
     })
-    const result = await response.json()
-    // TODO: Display message in a toaster instaed of an alert
-    setMessage(result.message)
+    queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId, "spaces", spaceId] })
+    if (response.status === 200) {
+      await response.json()
+      displayToast({
+        autoDismissAfter: 5000,
+        description: "Le rôle de cet utilisateur a bien été modifié",
+        title: "Succès",
+        type: "success",
+      })
+    } else {
+      displayToast({ autoDismissAfter: 0, description: "Erreur rencontrée lors de la modification du rôle de cet utilisateur", title: "Erreur", type: "error" })
+    }
   }
 
   return (
@@ -40,7 +62,6 @@ export default function Space() {
       {!isError && isLoading && <><Text>Chargement de l'espace</Text><Loader /></>}
       {!isError && !isLoading && space && (
         <>
-          {message && <Alert description={message} variant="success" />}
           <Row>
             <Col xs={12} md={12}>
               <Breadcrumb>
@@ -147,7 +168,7 @@ export default function Space() {
           <Row className="fr-mb-5w">
             <Col xs={12} md={12}>
               <Text>Exports</Text>
-              <Answers/>
+              <Answers />
               {/* Afficher les réponses */}
             </Col>
           </Row>

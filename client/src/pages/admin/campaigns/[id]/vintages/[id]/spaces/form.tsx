@@ -126,7 +126,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
             </SearchableSelect.Content>
           </SearchableSelect>
           <TextInput
-            label="Fermeture"
+            label="Date de fermeture"
             onChange={(event) => { event.preventDefault(); setSpace({ ...space, closedAt: event.target.value }) }}
             type="date"
             value={(space?.closedAt ?? "")}

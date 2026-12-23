@@ -9,10 +9,12 @@ import {
   Title,
 } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useContext } from "react"
 import { useParams } from "react-router-dom"
 
 import type { Campaign, CampaignValidation } from "../../../../../../server/src/commons/types/campaigns"
 import Loader from "../../../../components/loader"
+import { AuthContext } from "../../../../contexts/AuthContext"
 import CampaignForm from "../form"
 import Vintages from "./vintages"
 
@@ -21,6 +23,9 @@ type CampaignForm = Omit<Campaign, "validation"> & {
 }
 
 export default function Campaign() {
+  const { dialogRole } = useContext(AuthContext)
+  if (dialogRole !== "admin") window.location.replace("/404")
+
   const { campaignId } = useParams()
   const queryClient = useQueryClient()
 

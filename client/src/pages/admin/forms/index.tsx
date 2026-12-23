@@ -1,14 +1,18 @@
 import { Alert, Button, Col, Container, Modal, ModalContent, ModalTitle, Row, Tag, TagGroup, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useContext, useState } from "react"
 
 import type { Form } from "../../../../../server/src/commons/types/forms"
 import Loader from "../../../components/loader"
+import { AuthContext } from "../../../contexts/AuthContext"
 import FormEditor from "./form"
 
 type FormListItem = Omit<Form, "_id"> & { _id: string }
 
 export default function Forms() {
+  const { dialogRole } = useContext(AuthContext)
+  if (dialogRole !== "admin") window.location.replace("/404")
+
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const queryClient = useQueryClient()
 

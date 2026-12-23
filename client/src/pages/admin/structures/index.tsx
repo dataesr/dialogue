@@ -7,15 +7,19 @@ import {
   Title,
 } from "@dataesr/dsfr-plus"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { useContext, useState } from "react"
 
 import { STRUCTURES_PER_PAGE } from "../../../../../server/src/commons/const"
 import type { Structure } from "../../../../../server/src/commons/types/structures"
 import Loader from "../../../components/loader"
+import { AuthContext } from "../../../contexts/AuthContext"
 
 const { VITE_PAYSAGE_URL } = import.meta.env
 
 export default function Structures() {
+  const { dialogRole } = useContext(AuthContext)
+  if (dialogRole !== "admin") window.location.replace("/404")
+
   const [limit] = useState(STRUCTURES_PER_PAGE)
   const [skip, setSkip] = useState(0)
   const [structures, setStructures] = useState([])

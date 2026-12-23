@@ -1,15 +1,19 @@
 import { Alert, Breadcrumb, Button, Col, Container, Link, Modal, ModalContent, ModalTitle, Row, Select, SelectOption, Text, Title, useToast } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useContext, useState } from "react"
 import { useParams } from "react-router-dom"
 
 import { SPACE_TYPE } from "../../../../../../../../../../server/src/commons/types/spaces"
 import { type UserRole, USER_ROLE } from "../../../../../../../../../../server/src/commons/types/users"
 import Loader from "../../../../../../../../components/loader"
+import { AuthContext } from "../../../../../../../../contexts/AuthContext"
 import Answers from "../../answers/index"
 import SpaceForm from "../form"
 
 export default function Space() {
+  const { dialogRole } = useContext(AuthContext)
+  if (dialogRole !== "admin") window.location.replace("/404")
+
   const { campaignId, spaceId, vintageId } = useParams()
   const [isOpenSupervisors, setIsOpenSupervisors] = useState<boolean>(false)
   const [supervisorStatus, setSupervisorStatus] = useState("supervisor1")

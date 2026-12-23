@@ -1,14 +1,19 @@
 import { Alert, Breadcrumb, Col, Container, Link, Row, Text, Title } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useContext } from "react"
 import { useParams } from "react-router-dom"
 
 import Loader from "../../../../../../components/loader"
+import { AuthContext } from "../../../../../../contexts/AuthContext"
 import VintageForm from "../form"
 import Forms from "./forms"
 import InvitationCodes from "./invitation-codes"
 import Spaces from "./spaces"
 
 export default function Vintage() {
+  const { dialogRole } = useContext(AuthContext)
+  if (dialogRole !== "admin") window.location.replace("/404")
+
   const { campaignId, vintageId } = useParams()
   const queryClient = useQueryClient()
 

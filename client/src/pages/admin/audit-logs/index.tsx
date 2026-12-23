@@ -1,9 +1,10 @@
 import { Alert, Badge, Button, Col, Container, Row, Select, SelectOption, Text, TextInput, Title } from "@dataesr/dsfr-plus"
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { useContext, useState } from "react"
 
 import type { Log } from "../../../../../server/src/commons/types/logs"
 import Loader from "../../../components/loader"
+import { AuthContext } from "../../../contexts/AuthContext"
 
 type SortField = "timestamp" | "user" | "action" | "collection"
 type SortOrder = "asc" | "desc"
@@ -20,6 +21,9 @@ function formatValue(value: unknown): string {
 }
 
 export default function Logs() {
+  const { dialogRole } = useContext(AuthContext)
+  if (dialogRole !== "admin") window.location.replace("/404")
+
   const {
     data: logs,
     isError,

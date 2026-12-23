@@ -11,10 +11,11 @@ import {
   Title,
 } from "@dataesr/dsfr-plus"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useContext, useState } from "react"
 
 import type { CampaignLight, CampaignValidation } from "../../../../../server/src/commons/types/campaigns"
 import Loader from "../../../components/loader"
+import { AuthContext } from "../../../contexts/AuthContext"
 import CampaignForm from "./form"
 
 const CAMPAIGN_VALIDATIONS = [
@@ -29,6 +30,9 @@ type CampaignForm = Omit<CampaignLight, "validation"> & {
 }
 
 export default function Campaigns() {
+  const { dialogRole } = useContext(AuthContext)
+  if (dialogRole !== "admin") window.location.replace("/404")
+
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const queryClient = useQueryClient()
 
@@ -63,11 +67,11 @@ export default function Campaigns() {
         <Col xs={12} md={4} style={{ textAlign: "right" }}>
           <Button
             className="fr-my-3w"
+            icon="add-line"
             onClick={(event) => {
               event.preventDefault()
               setIsOpen(true)
             }}
-            icon="add-line"
             size="sm"
           >
             Nouvelle campagne

@@ -7,11 +7,10 @@ import { SPACE_TYPE } from "../../../../../../../../../../server/src/commons/typ
 import { type UserRole, USER_ROLE } from "../../../../../../../../../../server/src/commons/types/users"
 import Loader from "../../../../../../../../components/loader"
 import Answers from "../../answers/index"
-
-const { VITE_PAYSAGE_URL } = import.meta.env
+import SpaceForm from "../form"
 
 export default function Space() {
-  const { campaignId, vintageId, spaceId } = useParams()
+  const { campaignId, spaceId, vintageId } = useParams()
   const [isOpenSupervisors, setIsOpenSupervisors] = useState<boolean>(false)
   const [supervisorStatus, setSupervisorStatus] = useState("supervisor1")
   const queryClient = useQueryClient()
@@ -177,17 +176,37 @@ export default function Space() {
 
           <Row className="fr-mb-5w">
             <Col xs={12} md={12}>
-              <Link href={`${VITE_PAYSAGE_URL}/structures/${space.structureId}/presentation`} target="_blank">
-                Etablissement: {space?.structureName ?? space?.structureId}
-              </Link>
-              <div>Type d'espace: {SPACE_TYPE.find((type) => type.key === space.type)?.label ?? "Type d'espace inconnu"}</div>
-              <div>Date de fermeture: {space?.closedAt ? ((new Date(space.closedAt)).toLocaleString("fr-FR").split(" ")[0]) : ""}</div>
+              <SpaceForm
+                afterSubmit={() => {
+                  queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+                }}
+                key={space?._id?.toString()}
+                s={space}
+              />
+            </Col>
+          </Row>
+
+          <Row>
+            <Col xs={12} md={8}>
+              <Title as="h2">Autorisations</Title>
+            </Col>
+            <Col xs={12} md={4} style={{ textAlign: "right" }}>
+              {/* TODO Create modal to invite a new user */}
+              <Button
+                className="fr-mb-2w"
+                disabled
+                onClick={(event) => {
+                  event.preventDefault()
+                }}
+                size="sm"
+              >
+                Inviter un nouvel utilisateur
+              </Button>
             </Col>
           </Row>
 
           <Row className="fr-mb-5w">
             <Col xs={12} md={12}>
-              <Text>Autorisations</Text>
               <div className="fr-table" id="table-0-component">
                 <div className="fr-table__wrapper">
                   <div className="fr-table__container">

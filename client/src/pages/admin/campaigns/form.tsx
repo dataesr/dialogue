@@ -6,7 +6,6 @@ import {
   TextInput,
 } from "@dataesr/dsfr-plus"
 import { useState } from "react"
-import { redirect } from "react-router"
 
 import type { Campaign, CampaignNew, CampaignValidation } from "../../../../../server/src/commons/types/campaigns"
 
@@ -64,7 +63,7 @@ export default function CampaignForm({ afterSubmit = () => { }, c }: { afterSubm
       headers: { "Content-Type": "application/json" },
       method: "DELETE",
     })
-    redirect("/")
+    window.location.replace("/")
     afterSubmit()
   }
 

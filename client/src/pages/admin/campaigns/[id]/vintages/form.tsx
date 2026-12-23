@@ -1,6 +1,5 @@
 import { Alert, Button, ButtonGroup, Checkbox, Col, Container, Row, Select, SelectOption, TextInput } from "@dataesr/dsfr-plus"
 import { useState } from "react"
-import { redirect } from "react-router"
 import { useParams } from "react-router-dom"
 
 import type { Vintage, VintageNew, VintageStatus } from "../../../../../../../server/src/commons/types/vintages"
@@ -96,7 +95,7 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
       headers: { "Content-Type": "application/json" },
       method: "DELETE",
     })
-    redirect(`/campaigns/${campaignId}`)
+    window.location.replace(`/campagnes/${campaignId}`)
     afterSubmit()
   }
 

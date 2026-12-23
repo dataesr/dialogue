@@ -22,7 +22,7 @@ type SpaceForm = Omit<SpaceNew, 'closedAt' | 'vintageId'> & {
 }
 
 export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?: () => void, s?: SpaceForm }) {
-  const { campaignId, vintageId } = useParams()
+  const { campaignId, spaceId, vintageId } = useParams()
   const defaultSpace: SpaceForm = { closedAt: "", supervisors: [], structureId: "", type: "respondent", vintageId: vintageId ?? "" }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
@@ -67,13 +67,24 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
     if (structureId) setSpace({ ...space, structureId })
   }
 
+  const handleDelete = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+    event.preventDefault()
+    if (!s) return
+    await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/spaces/${spaceId}`, {
+      headers: { "Content-Type": "application/json" },
+      method: "DELETE",
+    })
+    window.location.replace(`/campagnes/${campaignId}/millesimes/${vintageId}`)
+    afterSubmit()
+  }
+
   return (
     <>
       {isError && <Alert description="Erreur au chargement des structures" variant="error" />}
       {!isError && isLoading && <><Text>Chargement des structures</Text><Loader /></>}
       {!isError && !isLoading && (
         <form onSubmit={handleSubmit}>
-          {!s && <Select
+          <Select
             aria-label="Type d'espace"
             isRequired
             label="Type d'espace"
@@ -83,8 +94,8 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
             value={space.type}
           >
             {SPACE_TYPE.map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
-          </Select>}
-          {!s && <SearchableSelect
+          </Select>
+          <SearchableSelect
             aria-label="Rechercher un établissement par identifiant, nom ou acronyme..."
             fullWidth
             icon="search-line"
@@ -112,7 +123,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
                   <SearchableSelect.Empty>Aucun établissement trouvé</SearchableSelect.Empty>
                 )}
             </SearchableSelect.Content>
-          </SearchableSelect>}
+          </SearchableSelect>
           <TextInput
             label="Fermeture"
             onChange={(event) => { event.preventDefault(); setSpace({ ...space, closedAt: event.target.value }) }}
@@ -121,6 +132,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
           />
           <ButtonGroup align="right" isInlineFrom="sm" size="sm">
             <Button type="submit">Valider</Button>
+            {s && <Button color="error" icon="delete-bin-line" onClick={handleDelete} title="Supprimer" />}
           </ButtonGroup>
         </form>
       )}

@@ -136,7 +136,7 @@ router.route(`${prefix}/:spaceId`)
           vintageName: "$vintage.name",
         },
       },
-    ]).toArray();
+    ]).toArray()
     if (response.length === 1) return res.status(200).json(response[0])
     res.status(404).json({ message: `No space found with id ${_id}` })
   })

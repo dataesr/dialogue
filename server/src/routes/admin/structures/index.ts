@@ -22,7 +22,7 @@ router
         .split(/[\s"'’-]+/)
         .filter(Boolean)
         .map((word) => `"${word}"`)
-        .join(' ');
+        .join(' ')
       response = await db
         .collection(collection)
         .find({ $text: { $search: search } })
@@ -30,8 +30,7 @@ router
         .sort({ score: { $meta: "textScore" } })
         .limit(Number(limit))
         .skip(Number(skip))
-        .toArray();
-
+        .toArray()
     } else {
       response = await db.collection(collection).find().limit(Number(limit)).skip(Number(skip)).toArray()
     }
@@ -47,7 +46,7 @@ router
         name: "searchableText",
         weights: { name: 3, paysageId: 2, shortName: 5 },
       },
-    );
+    )
     let actions = []
     let skip = 0
     while (true) {

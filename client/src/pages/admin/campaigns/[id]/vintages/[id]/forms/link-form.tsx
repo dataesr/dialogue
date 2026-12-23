@@ -45,7 +45,7 @@ export default function LinkForm({ linkedForms }) {
 
   return (
     <>
-      <Button size="sm" onClick={() => setIsOpen(true)} icon="add-line">
+      <Button icon="add-line" onClick={() => setIsOpen(true)} size="sm">
         Ajouter un formulaire au millésime
       </Button>
       <Modal isOpen={isOpen} hide={() => setIsOpen(false)} size="lg">

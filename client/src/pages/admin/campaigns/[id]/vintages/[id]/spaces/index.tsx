@@ -14,7 +14,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
   return (
     <Container fluid>
       <Modal isOpen={isOpen} hide={() => setIsOpen(false)} size="lg">
-        <ModalTitle>"Créer un espace"</ModalTitle>
+        <ModalTitle>Créer un espace</ModalTitle>
         <ModalContent>
           <SpaceForm
             afterSubmit={() => {
@@ -30,7 +30,8 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
         </Col>
         <Col xs={12} md={4} style={{ textAlign: "right" }}>
           <Button
-            className="fr-mb-2w"
+            className="fr-my-3w"
+            icon="add-line"
             onClick={(event) => {
               event.preventDefault()
               setIsOpen(true)

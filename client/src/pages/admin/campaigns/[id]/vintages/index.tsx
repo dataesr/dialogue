@@ -47,7 +47,8 @@ export default function Vintages({ vintages = [] }: { vintages: VintageLight[] }
         </Col>
         <Col xs={12} md={4} style={{ textAlign: "right" }}>
           <Button
-            className="fr-mb-2w"
+            className="fr-my-3w"
+            icon="add-line"
             onClick={(event) => {
               event.preventDefault()
               setIsOpen(true)

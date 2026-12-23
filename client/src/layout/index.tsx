@@ -23,7 +23,7 @@ const { VITE_MINISTER_NAME, VITE_VERSION } = import.meta.env
 
 export default function Layout() {
   const { pathname } = useLocation()
-  const { user } = useContext(AuthContext)
+  const { dialogRole, user } = useContext(AuthContext)
 
   return (
     <>
@@ -55,21 +55,22 @@ export default function Layout() {
           <Link current={pathname === "/"} href="/">
             Accueil
           </Link>
-          <Link current={pathname === "/campagnes"} href="/campagnes">
+          {/* Can't group the condition into a React.Fragment because of https://github.com/dataesr/dsfr-plus/issues/55 */}
+          {(dialogRole === "admin") && <Link current={pathname === "/campagnes"} href="/campagnes">
             Campagnes
-          </Link>
-          <Link current={pathname === "/utilisateurs"} href="/utilisateurs">
+          </Link>}
+          {(dialogRole === "admin") && <Link current={pathname === "/utilisateurs"} href="/utilisateurs">
             Utilisateurs
-          </Link>
-          <Link current={pathname === "/formulaire"} href="/formulaire">
+          </Link>}
+          {(dialogRole === "admin") && <Link current={pathname === "/formulaire"} href="/formulaire">
             Formulaire
-          </Link>
-          <Link current={pathname === "/etablissements"} href="/etablissements">
+          </Link>}
+          {(dialogRole === "admin") && <Link current={pathname === "/etablissements"} href="/etablissements">
             Etablissements
-          </Link>
-          <Link current={pathname === "/formulaires"} href="/formulaires">
+          </Link>}
+          {(dialogRole === "admin") && <Link current={pathname === "/formulaires"} href="/formulaires">
             Formulaires
-          </Link>
+          </Link>}
         </Nav>
       </Header>
       <Container as="main" id="content">

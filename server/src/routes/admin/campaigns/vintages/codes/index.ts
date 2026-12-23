@@ -25,7 +25,7 @@ router.route("/admin/invitation-codes/authorisations")
     // Recherche du millésime et du type d'espace en fonction du code d'invitation
     const code: unknown = req.body?.code
     if (typeof code !== "string" || !code.trim()) return res.status(400).json({ message: "Code d'invitation manquant" })
-    const codeFilter = { value: code.trim(), closedAt: null } // recherche du code non clos (révoqué)
+    const codeFilter = { closedAt: null, value: code.trim() } // recherche du code non clos (révoqué)
     const vintage = await db.collection(collection).findOne(
       {
         codes: {
@@ -134,7 +134,7 @@ router.route(`${prefix}/:codeId`).patch(async (req, res) => {
     }
 
     // Fermeture de l'ancien code (on garde l'historique)
-    const closeResponse = await strictAuditedCollection.updateOne({ _id, campaignId, codes: { $elemMatch: { value: codeId, closedAt: null } } }, { $set: { "codes.$.closedAt": new Date(), "codes.$.closedBy": userId } })
+    const closeResponse = await strictAuditedCollection.updateOne({ _id, campaignId, codes: { $elemMatch: { closedAt: null, value: codeId } } }, { $set: { "codes.$.closedAt": new Date(), "codes.$.closedBy": userId } })
 
     if (!closeResponse) return res.status(404).json({ message: "Failed to close invitation code" })
 
@@ -144,10 +144,10 @@ router.route(`${prefix}/:codeId`).patch(async (req, res) => {
       {
         $push: {
           codes: {
-            value: newCode,
-            spaceType: codeToRevoke.spaceType,
             closedAt: null,
             closedBy: null,
+            spaceType: codeToRevoke.spaceType,
+            value: newCode,
           },
         } as any,
       },

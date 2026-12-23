@@ -14,9 +14,9 @@ type AffiliationType = "invitationCode+email" | "email"
 
 export interface InvitationCode {
   closedAt: Date | null
-  value: string
-  spaceType: SpaceType
   closedBy: string | null
+  spaceType: SpaceType
+  value: string
 }
 
 export interface Vintage {
@@ -24,7 +24,7 @@ export interface Vintage {
   affiliationType?: AffiliationType
   campaignId: ObjectId
   campaignName?: string
-  closesAt?: Date
+  closedAt?: Date
   codes?: InvitationCode[]
   description?: string
   forms: VintageForm[]
@@ -32,7 +32,7 @@ export interface Vintage {
   modifiedBy: string
   name: string
   numberOfSpaces: number
-  opensAt?: Date
+  openedAt?: Date
   publishedAt?: Date
   shortDescription?: string
   spaces: Space[]

@@ -98,10 +98,10 @@ router.route(`${prefix}/:campaignId`)
           }, {
             $project: {
               _id: 1,
-              closesAt: 1,
+              closedAt: 1,
               name: 1,
               numberOfSpaces: { $size: "$spaces" },
-              opensAt: 1,
+              openedAt: 1,
               status: 1,
             }
           }]

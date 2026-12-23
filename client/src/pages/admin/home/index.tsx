@@ -20,7 +20,7 @@ export default function Home() {
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       let auths = await response.json()
       auths = auths.map((authorisation) => {
-        const closedAt = authorisation?.space?.closedAt ?? authorisation?.space?.vintage?.closesAt
+        const closedAt = authorisation?.space?.closedAt ?? authorisation?.space?.vintage?.closedAt
         const now = (new Date())
         now.setHours(0,0,0,0)
         return {
@@ -83,7 +83,7 @@ export default function Home() {
                           <td>{authorisation?.space?.vintage?.name}</td>
                           <td>{SPACE_TYPE.find((type) => type.key === authorisation?.space?.type)?.label ?? "Type d'espace inconnu"}</td>
                           <td>{USER_ROLE.find((role) => role.key === authorisation.role)?.label ?? "Rôle inconnu"}</td>
-                          <td>{new Date(authorisation?.space?.closedAt ?? authorisation?.space?.vintage?.closesAt).toLocaleString("fr-FR").split(" ")[0]}</td>
+                          <td>{new Date(authorisation?.space?.closedAt ?? authorisation?.space?.vintage?.closedAt).toLocaleString("fr-FR").split(" ")[0]}</td>
                           <td>{authorisation?.status === "active" ? "En cours" : "Passé"}</td>
                         </tr>
                       ))}

@@ -79,8 +79,8 @@ export default function Vintages({ vintages = [] }: { vintages: VintageLight[] }
                         <Link href={`./millesimes/${vintage._id}`}>{vintage.name}</Link>
                       </td>
                       <td>{VINTAGE_STATUS.find((item) => item.key === vintage.status)?.label ?? "Statut inconnu"}</td>
-                      <td>{vintage?.opensAt?.toString()}</td>
-                      <td>{vintage?.closesAt?.toString()}</td>
+                      <td>{vintage?.openedAt?.toString()}</td>
+                      <td>{vintage?.closedAt?.toString()}</td>
                       <td>{vintage?.numberOfSpaces ?? 0}</td>
                     </tr>
                   ))}

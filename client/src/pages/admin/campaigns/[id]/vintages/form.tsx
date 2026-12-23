@@ -20,20 +20,20 @@ const VINTAGE_STATUS_DISABLED = {
   archived: ["draft", "test", "published"],
 }
 
-type VintageForm = Omit<VintageNew, "campaignId" | "closesAt" | "opensAt"> & {
-  closesAt: string
-  opensAt: string
+type VintageForm = Omit<VintageNew, "campaignId" | "closedAt" | "openedAt"> & {
+  closedAt: string
+  openedAt: string
   skipCodes?: boolean
 }
 
 export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit?: () => void; v?: Omit<Vintage, "forms"> }) {
   const { campaignId } = useParams()
   const defaultVintage: VintageForm = {
-    closesAt: new Date().toISOString().slice(0, 16),
+    closedAt: new Date().toISOString().slice(0, 16),
     name: "",
-    opensAt: new Date().toISOString().slice(0, 16),
-    status: "draft",
+    openedAt: new Date().toISOString().slice(0, 16),
     skipCodes: false,
+    status: "draft",
   }
   const [errors, setErrors] = useState<{ [key: string]: unknown }>({})
   const [showErrors, setShowErrors] = useState<boolean>(false)
@@ -41,9 +41,9 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
   const [vintage, setVintage] = useState<VintageForm>(
     v
       ? {
-          closesAt: v.closesAt?.toString() ?? defaultVintage.closesAt,
+          closedAt: v.closedAt?.toString() ?? defaultVintage.closedAt,
           name: v.name,
-          opensAt: v.opensAt?.toString() ?? defaultVintage.opensAt,
+          openedAt: v.openedAt?.toString() ?? defaultVintage.openedAt,
           status: v.status,
         }
       : defaultVintage,
@@ -139,10 +139,10 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
               label="Ouverture"
               onChange={(event) => {
                 event.preventDefault()
-                setVintage({ ...vintage, opensAt: event.target.value })
+                setVintage({ ...vintage, openedAt: event.target.value })
               }}
               type="date"
-              value={(vintage?.opensAt ?? new Date())?.toString() ?? ""}
+              value={(vintage?.openedAt ?? new Date())?.toString() ?? ""}
             />
           </Col>
           <Col xs={12} md={6}>
@@ -150,10 +150,10 @@ export default function VintageForm({ afterSubmit = () => {}, v }: { afterSubmit
               label="Fermeture"
               onChange={(event) => {
                 event.preventDefault()
-                setVintage({ ...vintage, closesAt: event.target.value })
+                setVintage({ ...vintage, closedAt: event.target.value })
               }}
               type="date"
-              value={(vintage?.closesAt ?? new Date())?.toString() ?? ""}
+              value={(vintage?.closedAt ?? new Date())?.toString() ?? ""}
             />
           </Col>
           {!v && (

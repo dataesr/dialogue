@@ -62,11 +62,11 @@ router
             _id: 1,
             affiliationType: 1,
             campaignId: 1,
-            closesAt: 1,
+            closedAt: 1,
             description: 1,
             name: 1,
             numberOfSpaces: { $size: "$spaces" },
-            opensAt: 1,
+            openedAt: 1,
             publishedAt: 1,
             shortDescription: 1,
             spaces: 1,
@@ -85,8 +85,8 @@ router
       name: req.body.name,
       status: req.body.status,
     }
-    if (req.body?.closesAt) vintage.closesAt = req.body.closesAt
-    if (req.body?.opensAt) vintage.opensAt = req.body.opensAt
+    if (req.body?.closedAt) vintage.closedAt = req.body.closedAt
+    if (req.body?.openedAt) vintage.openedAt = req.body.openedAt
     const errors: { name?: string; status?: string } = {}
     if (vintage.name.length < 2 || vintage.name.length > 255) errors.name = "The vintage name should have 2 to 255 characters"
     if (Object.keys(errors).length > 0) return res.status(304).json({ message: Object.values(errors).join("\n") })
@@ -223,13 +223,13 @@ router
           $project: {
             _id: 1,
             campaignName: { $first: "$campaigns.name" },
+            closedAt: 1,
             codes: 1,
-            closesAt: 1,
             forms: 1,
             modifiedAt: 1,
             modifiedBy: { $first: "$modifiedBy" },
             name: 1,
-            opensAt: 1,
+            openedAt: 1,
             spaces: 1,
             status: 1,
           },

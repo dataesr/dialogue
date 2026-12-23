@@ -14,8 +14,8 @@ export default function FormEditor({ afterSubmit }: { afterSubmit: () => void })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // nettoyage des tags
-  const tags = tagsInput.split(",").map((tag) => tag.trim())
+  // Clean tags
+  const tags = tagsInput.split(",").map((tag) => tag.trim()).filter((tag) => !!tag)
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -53,7 +53,7 @@ export default function FormEditor({ afterSubmit }: { afterSubmit: () => void })
     <form onSubmit={handleSubmit}>
       <TextInput hint="2 à 255 caractères" label="Nom" message={errors.name} messageType={errors.name ? "error" : null} onChange={(event) => setName(event.target.value)} required value={name} />
       <TextArea label="Description" onChange={(event) => setDescription(event.target.value)} value={description} />
-      <TextInput hint="Séparez les tags par des virgules." label="Tags" onChange={(event) => setTagsInput(event.target.value)} value={tagsInput} />
+      <TextInput hint="Séparez les tags par des virgules" label="Tags" onChange={(event) => setTagsInput(event.target.value)} value={tagsInput} />
       {tags.length > 0 && (
         <TagGroup>
           {tags.map((tag, index) => (

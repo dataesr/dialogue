@@ -44,6 +44,7 @@ router.route(prefix)
     })
   })
 
+// /admin/campaigns/:campaignId/vintages/:vintageId/spaces/:spaceId
 router.route(`${prefix}/:spaceId`)
   .get(async (req, res) => {
     const _id = new ObjectId(req.params.spaceId)

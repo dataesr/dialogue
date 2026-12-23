@@ -81,7 +81,7 @@ export default function Forms() {
                       <tr>
                         <th>Nom</th>
                         <th>Description</th>
-                        <th>Mots clés</th>
+                        <th>Mots-clés</th>
                         <th />
                       </tr>
                     </thead>
@@ -98,6 +98,7 @@ export default function Forms() {
                             </TagGroup>
                           </td>
                           <td style={{ textAlign: "right" }}>
+                            {/* TODO: Add form to edit form */}
                             <Button size="sm" icon="edit-line" title="Editer" variant="secondary" onClick={() => {}} />
                           </td>
                         </tr>

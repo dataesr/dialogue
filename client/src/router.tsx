@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom"
 import Loader from "./components/loader"
 import { AuthContext } from "./contexts/AuthContext.tsx"
 import Layout from "./layout"
+import Error404 from "./pages/admin/404"
 import Logs from "./pages/admin/audit-logs"
 import Builder from "./pages/admin/builder"
 import Campaigns from "./pages/admin/campaigns"
@@ -50,6 +51,7 @@ export default function Router() {
         <Route path="/formulaires" element={<Forms />} />
         <Route path="/logs" element={<Logs />} />
         <Route path="/utilisateurs" element={<Users />} />
+        <Route path="*" element={<Error404 />} />
       </Route>
     </Routes>
   )

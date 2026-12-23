@@ -112,10 +112,10 @@ router.route(`${prefix}/:spaceId`)
       {
         $lookup: {
           from: "structures",
-          localField: "supervisors.structureId",
-          foreignField: "_id",
+          localField: "supervisors.paysageId",
+          foreignField: "paysageId",
           as: "supervisorsStructures",
-          pipeline: [{ $project: { _id: 1, name: 1 } }],
+          pipeline: [{ $project: { _id: 0, name: 1, paysageId: 1 } }],
         },
       },
       {
@@ -143,10 +143,9 @@ router.route(`${prefix}/:spaceId`)
   .patch(async (req, res) => {
     const _id = new ObjectId(req.params.spaceId)
     const vintageId = new ObjectId(req.params.vintageId)
-    const { _id: _i, closedAt, supervisors, vintageId: _v, ...space }: Space = req.body
+    const { _id: _i, closedAt, vintageId: _v, ...space }: Space = req.body
     const spaceId = new ObjectId(_id)
-    const supervisorsWithIds = supervisors.map((supervisor) => ({ ...supervisor, structureId: new ObjectId(supervisor.structureId) }))
-    const response = await auditedCollection.updateOne({ _id: spaceId }, { $set: { ...space, closedAt: closedAt && closedAt?.toString()?.length > 0 ? closedAt : undefined, supervisors: supervisorsWithIds, vintageId } })
+    const response = await auditedCollection.updateOne({ _id: spaceId }, { $set: { ...space, closedAt: closedAt && closedAt?.toString()?.length > 0 ? closedAt : undefined, vintageId } })
     res.status(200).json({
       message: `Space modified. id: ${response?._id}`,
     })

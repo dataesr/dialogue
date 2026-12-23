@@ -53,7 +53,7 @@ export default function Spaces({ spaces = [] }: { spaces: SpaceLight[] }) {
                       <tr>
                         <th>Etablissement</th>
                         <th>Type d'espace</th>
-                        <th>Fermeture</th>
+                        <th>Date de fermeture</th>
                       </tr>
                     </thead>
                     <tbody>

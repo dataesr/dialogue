@@ -33,6 +33,7 @@ export default function SpaceForm({ afterSubmit = () => { }, s }: { afterSubmit?
     if (!s) setSpace(defaultSpace)
     setErrors({})
     setShowErrors(false)
+    setStructureQuery("")
   }
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {

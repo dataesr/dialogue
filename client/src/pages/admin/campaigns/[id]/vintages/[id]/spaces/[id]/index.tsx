@@ -1,11 +1,30 @@
-import { Alert, Breadcrumb, Button, Col, Container, Link, Modal, ModalContent, ModalTitle, Row, Select, SelectOption, Text, Title, useToast } from "@dataesr/dsfr-plus"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  Alert,
+  Breadcrumb,
+  Button,
+  ButtonGroup,
+  Col,
+  Container,
+  Link,
+  Modal,
+  ModalContent,
+  ModalTitle,
+  Row,
+  Select,
+  SelectOption,
+  Text,
+  Title,
+  useToast,
+} from "@dataesr/dsfr-plus"
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useContext, useState } from "react"
 import { useParams } from "react-router-dom"
 
 import { SPACE_TYPE } from "../../../../../../../../../../server/src/commons/types/spaces"
+import type { Structure } from "../../../../../../../../../../server/src/commons/types/structures"
 import { type UserRole, USER_ROLE } from "../../../../../../../../../../server/src/commons/types/users"
 import Loader from "../../../../../../../../components/loader"
+import SearchableSelect from "../../../../../../../../components/select"
 import { AuthContext } from "../../../../../../../../contexts/AuthContext"
 import Answers from "../../answers/index"
 import SpaceForm from "../form"
@@ -16,6 +35,8 @@ export default function Space() {
 
   const { campaignId, spaceId, vintageId } = useParams()
   const [isOpenSupervisors, setIsOpenSupervisors] = useState<boolean>(false)
+  const [paysageId, setPaysageId] = useState<string>("")
+  const [structureQuery, setStructureQuery] = useState<string>("")
   const [supervisorStatus, setSupervisorStatus] = useState("supervisor1")
   const queryClient = useQueryClient()
   const { toast } = useToast()
@@ -43,9 +64,10 @@ export default function Space() {
   })
 
   const { data: structures, isError: isErrorStructures, isLoading: isloadingStructures } = useQuery({
-    queryKey: ["structures"],
+    placeholderData: keepPreviousData,
+    queryKey: ["structures", structureQuery],
     queryFn: async () => {
-      const response = await fetch("/api/admin/structures?limit=10&skip=0")
+      const response = await fetch(`/api/admin/structures?limit=10&query=${structureQuery}&skip=0`)
       if (!response.ok) throw new Error(`Erreur ${response.status}`)
       return response.json()
     }
@@ -76,11 +98,24 @@ export default function Space() {
     }
   }
 
-  const handleAddSupervisor = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, structure: Structure) => {
+  // const handleAddSupervisor = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, structure: Structure) => {
+  //   event.preventDefault()
+  //   let supervisors = [...(space?.supervisors ?? []), { structureId: structure._id, type: supervisorStatus }]
+  //   // Deduplicate supervisors
+  //   supervisors = supervisors.filter((supervisor, index, self) => self.findIndex((_sup) => _sup.structureId === supervisor.structureId && _sup.type === supervisor.type) === index)
+  //   space.supervisors = supervisors
+  //   await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/spaces/${spaceId}`, {
+  //     body: JSON.stringify({ supervisors }),
+  //     headers: { "Content-Type": "application/json" },
+  //     method: "PATCH",
+  //   })
+  //   queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+  // }
+  const handleAddSupervisor = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     event.preventDefault()
-    let supervisors = [...(space?.supervisors ?? []), { structureId: structure._id, type: supervisorStatus }]
+    let supervisors = [...(space?.supervisors ?? []), { paysageId, type: supervisorStatus }]
     // Deduplicate supervisors
-    supervisors = supervisors.filter((supervisor, index, self) => self.findIndex((_sup) => _sup.structureId === supervisor.structureId && _sup.type === supervisor.type) === index)
+    supervisors = supervisors.filter((supervisor, index, self) => self.findIndex((_sup) => _sup.paysageId === supervisor.paysageId && _sup.type === supervisor.type) === index)
     space.supervisors = supervisors
     await fetch(`/api/admin/campaigns/${campaignId}/vintages/${vintageId}/spaces/${spaceId}`, {
       body: JSON.stringify({ supervisors }),
@@ -88,6 +123,10 @@ export default function Space() {
       method: "PATCH",
     })
     queryClient.invalidateQueries({ queryKey: ["campaigns", campaignId, "vintages", vintageId] })
+    setPaysageId("")
+    setStructureQuery("")
+    setSupervisorStatus("supervisor1")
+    setIsOpenSupervisors(false)
   }
 
   const handleDeleteSupervisor = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, structureId: string) => {
@@ -138,22 +177,38 @@ export default function Space() {
                   .filter((type) => type.isSupervisor)
                   .map(({ key, label }) => <SelectOption key={key}>{label}</SelectOption>)}
               </Select>
-              <ul>
-                {(structures as Structure[]).map((structure) =>
-                  <li key={structure._id.toString()}>
-                    <Row>
-                      <Col>
-                        {structure.name}
-                      </Col>
-                      <Col style={{ textAlign: "right" }}>
-                        {!space?.supervisors.map((supervisor) => supervisor.structureId).includes(structure?._id?.toString()) && <Button size="sm" variant="secondary" onClick={(event) => handleAddSupervisor(event, structure)}>
-                          {`Ajouter en temps que ${SPACE_TYPE.find((item) => item.key === supervisorStatus)?.label ?? "Type inconnu"}`}
-                        </Button>}
-                      </Col>
-                    </Row>
-                  </li>
-                )}
-              </ul>
+              <SearchableSelect
+                aria-label="Rechercher un établissement par identifiant, nom ou acronyme..."
+                fullWidth
+                icon="search-line"
+                label={paysageId ? <>{paysageId}</> : <>Établissement <span className="fr-badge fr-badge--sm fr-ml-1v">{structures.length}</span></>}
+                size="sm"
+              >
+                <SearchableSelect.Search
+                  onChange={(e) => { e.preventDefault(); setStructureQuery(e.target.value) }}
+                  placeholder="Rechercher un établissement par identifiant, nom ou acronyme..."
+                  value={structureQuery}
+                />
+                <SearchableSelect.Content maxHeight="300px">
+                  {(structures as Structure[])
+                    .map((structure) => (
+                      <SearchableSelect.Option
+                        key={structure._id.toString()}
+                        onClick={() => setPaysageId(structure.paysageId)}
+                        value={structure.paysageId}
+                      >
+                        {structure.name} {structure?.shortName && ` (${structure.shortName})`}
+                      </SearchableSelect.Option>
+                    ))}
+                  {(structures as Structure[])
+                    .length === 0 && (
+                      <SearchableSelect.Empty>Aucun établissement trouvé</SearchableSelect.Empty>
+                    )}
+                </SearchableSelect.Content>
+              </SearchableSelect>
+              <ButtonGroup align="right" className="fr-mt-2w" isInlineFrom="sm" size="sm">
+                <Button disabled={paysageId === ""} onClick={(event) => handleAddSupervisor(event)}>Valider</Button>
+              </ButtonGroup>
             </ModalContent>
           </Modal>
           <Row>
@@ -284,7 +339,7 @@ export default function Space() {
                         <tbody>
                           {(space.supervisors ?? []).map((supervisor, supervisorIndex: number) => (
                             <tr key={`${spaceId}-supervisor-${supervisorIndex}`}>
-                              <td>{space?.supervisorsStructures?.find((structure) => structure._id === supervisor.structureId)?.name ?? "Etablissement inconnu"}</td>
+                              <td>{space?.supervisorsStructures?.find((structure) => structure.paysageId === supervisor.paysageId)?.name ?? "Etablissement inconnu"}</td>
                               <td>{SPACE_TYPE.find((type) => type.key === supervisor.type)?.label ?? "Type inconnu"}</td>
                             </tr>
                           ))}
